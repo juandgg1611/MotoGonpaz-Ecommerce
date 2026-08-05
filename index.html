@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MotoGonpaz — Repuestos Para Moto</title>
+<link rel="icon" type="image/png" href="LOGO2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --red:#FF2B2B;
+  --red-dark:#cc1f1f;
+  --black:#0A0A0A;
+  --ink:#111111;
+  --char:#1A1A1A;
+  --line:#262626;
+  --mute:#9a9a9a;
+  --white:#ffffff;
+  --paper:#f6f6f6;
+  --gold:#FFC83D;
+  --maxw:1280px;
+  --pad:clamp(20px, 4vw, 64px);
+  --h-display:clamp(72px, 12vw, 168px);
+  --h1:clamp(40px, 6vw, 80px);
+  --h2:clamp(32px, 4.6vw, 64px);
+  --h3:clamp(22px, 2.2vw, 30px);
+  --eyebrow:13px;
+  --body:16px;
+  --r:14px;
+  --r-sm:8px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --t-fast:.18s;
+  --t:.32s;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:var(--body);
+  background:var(--black);
+  color:var(--white);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+
+/* Custom scrollbar (webkit) */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#111}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:var(--red-dark)}
+
+::selection{background:var(--red);color:#fff}
+
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* Display type */
+.display{
+  font-family:"Barlow Condensed",sans-serif;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:-0.01em;
+  line-height:.88;
+}
+.h1{font:800 var(--h1)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin:0}
+.h2{font:800 var(--h2)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.005em;margin:0}
+.h3{font:700 var(--h3)/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0}
+.eyebrow{
+  font-family:"JetBrains Mono",monospace;
+  font-size:var(--eyebrow);
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--mute);
+  display:inline-flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:"";width:24px;height:1px;background:var(--red)}
+
+.container{max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+
+/* ============ LOADING ============ */
+#loader{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--black);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:24px;
+  transition:opacity .5s ease, visibility .5s;
+}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#loader .logo-mark{animation:spin 2s linear infinite;display:block;}
+#loader .brand{
+  font:900 28px/1 "Barlow Condensed",sans-serif;
+  letter-spacing:.04em;text-transform:uppercase;color:#fff;
+}
+#loader .brand span{color:var(--red)}
+.bar-track{width:240px;height:3px;background:#1c1c1c;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:var(--red);width:0;animation:fill 1.4s ease forwards}
+.load-pct{font:500 11px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.2em}
+@keyframes fill{to{width:100%}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============ NAVBAR ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:26px var(--pad);
+  transition:background var(--t) var(--ease), backdrop-filter var(--t), border-color var(--t);
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{
+  background:rgba(10,10,10,.78);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border-bottom-color:rgba(255,255,255,.06);
+}
+.brand-lockup{display:flex;align-items:center;gap:16px;}
+.brand-lockup .wordmark{
+  font:900 30px/1 "Barlow Condensed",sans-serif;
+  letter-spacing:.02em;text-transform:uppercase;color:#fff;
+}
+.brand-lockup .wordmark .ac{color:var(--red)}
+
+.nav-links{display:flex;align-items:center;gap:36px;list-style:none;margin:0;padding:0}
+.nav-links a{
+  font:500 13px/1 "Inter",sans-serif;
+  letter-spacing:.04em;color:#e6e6e6;
+  position:relative;padding:6px 0;text-transform:uppercase;font-size:13px;
+  transition:color var(--t-fast);
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;
+  background:var(--red);transform:scaleX(0);transform-origin:left;
+  transition:transform .25s var(--ease);
+}
+.nav-links a:hover{color:#fff}
+.nav-links a:hover::after{transform:scaleX(1)}
+
+.nav-cta{display:flex;align-items:center;gap:12px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 22px;border-radius:0;
+  font:600 12px/1 "Inter",sans-serif;letter-spacing:.18em;text-transform:uppercase;
+  position:relative;overflow:hidden;
+  transition:transform var(--t-fast) var(--ease), background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  border:1px solid transparent;
+  cursor:pointer;
+  clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#fff;color:var(--black)}
+.btn-ghost{border-color:#fff;color:#fff}
+.btn-ghost:hover{background:#fff;color:var(--black)}
+.btn-dark{background:var(--black);color:#fff}
+.btn-dark:hover{background:var(--red)}
+.btn-white{background:#fff;color:var(--black)}
+.btn-white:hover{background:var(--black);color:#fff}
+.btn-sm{padding:13px 20px;font-size:12px}
+.btn svg{width:14px;height:14px}
+
+.ripple{
+  position:absolute;border-radius:50%;
+  transform:scale(0);background:rgba(255,255,255,.4);
+  animation:ripple .6s linear;pointer-events:none;
+}
+.btn-red .ripple,.btn-white .ripple{background:rgba(0,0,0,.18)}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+
+/* Burger */
+.burger{display:none;flex-direction:column;gap:5px;padding:8px;border:1px solid #2a2a2a}
+.burger span{width:22px;height:2px;background:#fff;transition:transform .3s var(--ease), opacity .3s}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+.mobile-menu{
+  position:fixed;inset:0;background:var(--black);z-index:99;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;
+}
+.mobile-menu.open{opacity:1;visibility:visible}
+.mobile-menu a{font:800 36px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.02em}
+.mobile-menu a:hover{color:var(--red)}
+
+@media (max-width:900px){
+  .nav-links,.nav-cta .btn{display:none}
+  .burger{display:flex}
+}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;min-height:100vh;
+  display:flex;align-items:center;justify-content:flex-start;
+  padding:140px var(--pad) 80px;
+  background:var(--black);
+  overflow:hidden;
+  isolation:isolate;
+}
+.hero::before,.hero::after{
+  content:"";position:absolute;left:-20%;right:-20%;height:200%;top:-50%;
+  background:linear-gradient(
+    transparent 0,
+    transparent calc(50% - 1px),
+    rgba(255,43,43,.07) 50%,
+    transparent calc(50% + 1px),
+    transparent 100%
+  );
+  background-size:100% 90px;
+  transform:rotate(-12deg);
+  animation:slide 14s linear infinite;
+  z-index:0;
+}
+.hero::after{
+  background:linear-gradient(
+    transparent 0,
+    transparent calc(50% - 1px),
+    rgba(255,255,255,.04) 50%,
+    transparent calc(50% + 1px),
+    transparent 100%
+  );
+  background-size:100% 130px;
+  transform:rotate(-12deg);
+  animation:slide 22s linear infinite reverse;
+}
+@keyframes slide{
+  from{background-position-y:0}
+  to{background-position-y:400px}
+}
+
+/* particles */
+.particles{position:absolute;inset:0;z-index:0;pointer-events:none}
+.particle{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:rgba(255,255,255,.5);
+  animation:float linear infinite;
+}
+.particle.red{background:var(--red);box-shadow:0 0 10px var(--red)}
+@keyframes float{
+  0%{transform:translate(0,0);opacity:0}
+  10%{opacity:1}
+  90%{opacity:1}
+  100%{transform:translate(var(--mx,40px),-100vh);opacity:0}
+}
+
+.hero-grid{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center;
+  width:100%;max-width:var(--maxw);margin:0 auto;
+}
+.hero-left{display:flex;flex-direction:column;gap:40px;}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:40px;}
+  .hero-right{display:none;}
+}
+
+.hero-eyebrow-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hero-eyebrow-row .pill{
+  font:600 11px/1 "JetBrains Mono",monospace;
+  letter-spacing:.18em;text-transform:uppercase;
+  color:#fff;padding:8px 12px;border:1px solid #2a2a2a;border-radius:999px;
+}
+.hero-eyebrow-row .pulse{width:8px;height:8px;background:var(--red);border-radius:50%;display:inline-block;margin-right:8px;box-shadow:0 0 0 0 rgba(255,43,43,.6);animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(255,43,43,.6)}
+  100%{box-shadow:0 0 0 14px rgba(255,43,43,0)}
+}
+
+.hero-title{
+  font-family:"Barlow Condensed",sans-serif;
+  font-weight:900;
+  font-size:var(--h-display);
+  line-height:.84;
+  text-transform:uppercase;
+  letter-spacing:-.015em;
+  margin:0;
+}
+.hero-title .line{display:block;overflow:hidden}
+.hero-title .word{display:inline-block;transform:translateY(110%);animation:rise .9s var(--ease) forwards}
+.hero-title .line:nth-child(1) .word{animation-delay:.1s}
+.hero-title .line:nth-child(2) .word{animation-delay:.28s}
+@keyframes rise{to{transform:translateY(0)}}
+
+.outline-stroke{
+  color:transparent;
+  -webkit-text-stroke:2px var(--red);
+}
+
+.hero-sub{
+  font-size:clamp(15px,1.5vw,19px);line-height:1.5;color:#cfcfcf;
+  max-width:560px;margin:0;
+  opacity:0;transform:translateY(20px);animation:fadeUp .8s .55s var(--ease) forwards;
+}
+@keyframes fadeUp{to{opacity:1;transform:none}}
+
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;opacity:0;transform:translateY(20px);animation:fadeUp .8s .7s var(--ease) forwards}
+
+.hero-meta{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;
+  padding-top:44px;border-top:1px solid #1e1e1e;margin-top:8px;
+  opacity:0;transform:translateY(20px);animation:fadeUp .8s .9s var(--ease) forwards;
+  max-width:720px;
+}
+.hero-meta .item .k{font:500 11px/1 "JetBrains Mono",monospace;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.hero-meta .item .v{font:800 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff;margin-top:8px}
+.hero-meta .item .v small{color:var(--red);font-weight:800}
+
+/* scroll indicator */
+.scroll-ind{
+  position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:3;
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  font:500 10px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.24em;text-transform:uppercase;
+}
+.scroll-ind .stick{width:1px;height:46px;background:linear-gradient(180deg,var(--red),transparent);position:relative;overflow:hidden}
+.scroll-ind .stick::after{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:#fff;animation:scrollDot 1.6s ease-in-out infinite}
+@keyframes scrollDot{0%{transform:translateY(-100%)}100%{transform:translateY(360%)}}
+
+/* big background letters */
+.hero-bg-word{
+  position:absolute;right:-20px;bottom:-30px;z-index:1;
+  font:900 clamp(180px,28vw,420px)/.78 "Barlow Condensed",sans-serif;
+  text-transform:uppercase;letter-spacing:-.04em;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.04);
+  pointer-events:none;
+  user-select:none;
+}
+
+/* corner ticks */
+.corner-ticks{position:absolute;inset:18px;pointer-events:none;z-index:2}
+.tk{position:absolute;width:18px;height:18px;border:1px solid rgba(255,255,255,.25)}
+.tk.tl{top:0;left:0;border-right:0;border-bottom:0}
+.tk.tr{top:0;right:0;border-left:0;border-bottom:0}
+.tk.bl{bottom:0;left:0;border-right:0;border-top:0}
+.tk.br{bottom:0;right:0;border-left:0;border-top:0}
+.corner-label{position:absolute;font:500 10px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.2em;text-transform:uppercase}
+.corner-label.cl-tl{top:8px;left:32px}
+.corner-label.cl-tr{top:8px;right:32px}
+.corner-label.cl-br{bottom:8px;right:32px}
+
+/* diagonal separator between hero & stats */
+.sep-diag-down{
+  position:relative;height:90px;margin-top:-90px;z-index:5;pointer-events:none;
+  background:var(--red);
+  clip-path:polygon(0 100%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* ============ STATS ============ */
+.stats{
+  background:var(--red);
+  padding:46px var(--pad) 64px;
+  position:relative;
+}
+.stats-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;
+  max-width:var(--maxw);margin:0 auto;
+}
+.stat{display:flex;flex-direction:column;gap:6px;position:relative;padding-left:20px}
+.stat::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:#fff}
+.stat .n{font:900 clamp(44px,6vw,84px)/.95 "Barlow Condensed",sans-serif;color:#fff;letter-spacing:-.01em}
+.stat .l{font:500 12px/1.3 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+@media (max-width:760px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ============ SECTION BASE ============ */
+section{position:relative}
+.section{padding:clamp(80px,10vw,140px) var(--pad)}
+.section-dark{background:var(--char)}
+.section-darker{background:var(--ink)}
+.section-light{background:var(--paper);color:var(--black)}
+.section-light .eyebrow{color:#666}
+.section-light .eyebrow::before{background:var(--red)}
+
+.section-head{
+  display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;
+  margin-bottom:54px;max-width:var(--maxw);margin-left:auto;margin-right:auto;
+}
+.section-head .left .eyebrow{margin-bottom:18px}
+.section-head .left p{max-width:560px;color:#cfcfcf;line-height:1.55;margin:14px 0 0;font-size:15px}
+.section-light .section-head .left p{color:#444}
+.section-head .right{display:flex;align-items:center;gap:14px}
+.index-label{font:500 11px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.22em;text-transform:uppercase}
+.section-light .index-label{color:#666}
+@media(max-width:760px){.section-head{grid-template-columns:1fr}.section-head .right{display:none}}
+
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.reveal-stagger > *{opacity:0;transform:translateY(30px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.reveal-stagger.in > *{opacity:1;transform:none}
+.reveal-stagger.in > *:nth-child(1){transition-delay:.03s}
+.reveal-stagger.in > *:nth-child(2){transition-delay:.06s}
+.reveal-stagger.in > *:nth-child(3){transition-delay:.09s}
+.reveal-stagger.in > *:nth-child(4){transition-delay:.12s}
+.reveal-stagger.in > *:nth-child(5){transition-delay:.15s}
+.reveal-stagger.in > *:nth-child(6){transition-delay:.18s}
+.reveal-stagger.in > *:nth-child(7){transition-delay:.21s}
+.reveal-stagger.in > *:nth-child(8){transition-delay:.24s}
+
+/* ============ CATEGORIES ============ */
+.cat-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;
+  max-width:var(--maxw);margin:0 auto;perspective:1200px;
+}
+.cat{
+  position:relative;
+  background:#141414;border:1px solid #232323;
+  padding:34px 28px 28px;
+  display:flex;flex-direction:column;gap:22px;
+  min-height:240px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .35s var(--ease), background .35s var(--ease), border-color .35s var(--ease);
+  transform-style:preserve-3d;
+}
+.cat::before{
+  content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 0,transparent 70%,rgba(255,43,43,.12) 100%);
+  opacity:0;transition:opacity .35s;
+  pointer-events:none;
+}
+.cat:hover{
+  transform:translateY(-8px) rotateX(4deg);
+  background:var(--red);
+  border-color:var(--red);
+}
+.cat:hover::before{opacity:1}
+.cat:hover .cat-count{color:rgba(255,255,255,.85)}
+.cat:hover .cat-ic{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35)}
+.cat:hover .cat-arrow{transform:translate(4px,-4px);color:#fff}
+.cat-ic{
+  width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+  background:#1f1f1f;border:1px solid #2a2a2a;border-radius:10px;
+  transition:background .3s, border-color .3s;
+}
+.cat-ic svg{width:26px;height:26px;color:var(--red)}
+.cat:hover .cat-ic svg{color:#fff}
+.cat-head{display:flex;justify-content:space-between;align-items:flex-start}
+.cat-arrow{position:absolute;top:24px;right:24px;color:var(--mute);transition:transform .3s, color .3s}
+.cat-name{font:800 30px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.01em;margin-top:auto}
+.cat-count{font:500 11px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.18em;text-transform:uppercase}
+@media(max-width:900px){.cat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.cat-grid{grid-template-columns:1fr}}
+
+/* ============ PRODUCTS ============ */
+.section-light{color:var(--black)}
+.section-light .h2,.section-light .h1,.section-light .h3{color:var(--black)}
+.prod-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;
+  max-width:var(--maxw);margin:0 auto;
+}
+.prod{
+  background:#fff;border:1px solid #ececec;
+  display:flex;flex-direction:column;
+  transition:transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s;
+  position:relative;overflow:hidden;
+}
+.prod:hover{transform:translateY(-6px);box-shadow:0 24px 50px -20px rgba(0,0,0,.18);border-color:#d8d8d8}
+.prod-img{
+  aspect-ratio:4/3;
+  background:
+    repeating-linear-gradient(45deg,#e9e9e9 0 12px,#efefef 12px 24px);
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.prod-img::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.6),transparent 60%);
+}
+.prod-img .ph-mono{
+  font:500 10px/1 "JetBrains Mono",monospace;color:#8a8a8a;letter-spacing:.18em;text-transform:uppercase;z-index:1;
+}
+.badge{
+  position:absolute;top:12px;left:12px;
+  font:600 10px/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;
+  padding:6px 9px;color:#fff;background:var(--red);z-index:2;
+}
+.badge.dark{background:var(--black)}
+.badge.gold{background:var(--gold);color:#000}
+.prod-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px}
+.prod-cat{font:500 10px/1 "JetBrains Mono",monospace;color:#8a8a8a;letter-spacing:.18em;text-transform:uppercase}
+.prod-name{font:700 17px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.005em}
+.prod-price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:auto;padding-top:6px}
+.prod-price{display:flex;flex-direction:column;gap:2px}
+.prod-price .usd{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--black)}
+.prod-price .bs{font:500 11px/1 "JetBrains Mono",monospace;color:#8a8a8a;letter-spacing:.06em}
+.prod .add{
+  width:38px;height:38px;border-radius:50%;
+  background:var(--black);color:#fff;display:inline-flex;align-items:center;justify-content:center;
+  transition:background .25s, transform .25s;
+}
+.prod .add:hover{background:var(--red);transform:rotate(90deg)}
+@media (max-width:1024px){.prod-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){.prod-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:420px){.prod-grid{grid-template-columns:1fr}}
+
+/* ============ WHY US ============ */
+.why{
+  display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center;
+  max-width:var(--maxw);margin:0 auto;
+}
+.why-points{display:flex;flex-direction:column;gap:6px;margin-top:30px}
+.why-pt{
+  display:grid;grid-template-columns:48px 1fr;gap:18px;
+  padding:22px 0;border-bottom:1px solid #1f1f1f;
+  align-items:flex-start;
+}
+.why-pt:last-child{border-bottom:0}
+.why-pt .ic{
+  width:48px;height:48px;display:flex;align-items:center;justify-content:center;
+  background:#161616;border:1px solid #2a2a2a;border-radius:10px;
+}
+.why-pt .ic svg{width:22px;height:22px;color:var(--red)}
+.why-pt h4{font:800 22px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.005em;margin:0 0 6px}
+.why-pt p{margin:0;color:#9d9d9d;line-height:1.55;font-size:14.5px}
+
+.helmet-stage{
+  position:relative;aspect-ratio:1/1;
+  display:flex;align-items:center;justify-content:center;
+}
+.helmet-stage .rings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.helmet-stage .ring{
+  position:absolute;border:1px solid rgba(255,255,255,.06);border-radius:50%;
+}
+.helmet-stage .ring.r1{width:96%;height:96%}
+.helmet-stage .ring.r2{width:78%;height:78%}
+.helmet-stage .ring.r3{width:58%;height:58%;border-color:rgba(255,43,43,.25)}
+.helmet-stage .ring.r4{width:38%;height:38%}
+.helmet-stage .lines{position:absolute;inset:0;animation:spinSlow 22s linear infinite}
+.helmet-stage .pulser{
+  position:absolute;width:8px;height:8px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 0 0 rgba(255,43,43,.6);animation:pulse 1.8s ease-out infinite;
+}
+.helmet-stage .p1{top:14%;left:50%}
+.helmet-stage .p2{top:50%;left:8%}
+.helmet-stage .p3{bottom:18%;right:14%}
+.helmet-stage .tick{
+  position:absolute;font:500 10px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.2em;
+}
+.helmet-stage .tk-1{top:2%;left:6%}
+.helmet-stage .tk-2{top:2%;right:6%}
+.helmet-stage .tk-3{bottom:2%;left:6%}
+.helmet-stage .tk-4{bottom:2%;right:6%}
+.helmet-svg{width:60%;height:60%;color:#fff;animation:spinSlow 18s linear infinite}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+@media (max-width:900px){.why{grid-template-columns:1fr}.helmet-stage{max-width:480px;margin:0 auto;width:100%}}
+
+/* ============ MARQUEE ============ */
+.marquee{
+  background:#0d0d0d;border-top:1px solid #1c1c1c;border-bottom:1px solid #1c1c1c;
+  padding:36px 0;overflow:hidden;position:relative;
+}
+.marquee::before,.marquee::after{
+  content:"";position:absolute;top:0;bottom:0;width:120px;z-index:2;pointer-events:none;
+}
+.marquee::before{left:0;background:linear-gradient(90deg,#0d0d0d,transparent)}
+.marquee::after{right:0;background:linear-gradient(-90deg,#0d0d0d,transparent)}
+.marq-track{
+  display:flex;gap:64px;animation:marq 35s linear infinite;
+  width:max-content;
+}
+.marq-item{
+  font:900 38px/1 "Barlow Condensed",sans-serif;
+  text-transform:uppercase;letter-spacing:.02em;
+  color:#5a5a5a;
+  transition:color .25s;
+  display:inline-flex;align-items:center;gap:14px;flex-shrink:0;
+}
+.marq-item:hover{color:var(--red)}
+.marq-item .dot{width:8px;height:8px;background:currentColor;border-radius:50%;opacity:.5}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* ============ TESTIMONIOS ============ */
+.tslider{position:relative;max-width:var(--maxw);margin:0 auto}
+.ttrack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;transition:transform .5s var(--ease)}
+.tcard{
+  background:#fff;color:#222;padding:30px;border:1px solid #ececec;
+  display:flex;flex-direction:column;gap:18px;
+  box-shadow:0 8px 24px -16px rgba(0,0,0,.18);
+  position:relative;
+}
+.tcard .stars{display:flex;gap:2px;color:var(--gold)}
+.tcard .stars svg{width:16px;height:16px;fill:currentColor}
+.tcard .q{font:500 16px/1.55 "Inter",sans-serif;color:#222;margin:0}
+.tcard .who{display:flex;align-items:center;gap:14px;padding-top:14px;border-top:1px solid #eee;margin-top:auto}
+.avatar{
+  width:46px;height:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font:800 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;color:#fff;
+}
+.tcard .who .meta{display:flex;flex-direction:column;gap:2px}
+.tcard .who .name{font:700 14px/1 "Inter";color:#111}
+.tcard .who .sub{font:500 11px/1 "JetBrains Mono",monospace;color:#888;letter-spacing:.12em;text-transform:uppercase}
+.tcard .qmark{position:absolute;top:18px;right:22px;font:900 48px/1 "Barlow Condensed",sans-serif;color:var(--red);opacity:.18}
+
+.tdots{display:flex;gap:8px;justify-content:center;margin-top:34px}
+.tdots button{width:24px;height:4px;background:#ccc;border:0;transition:background .25s,width .25s}
+.tdots button.on{background:var(--red);width:36px}
+@media(max-width:900px){.ttrack{grid-template-columns:1fr}.tcard:nth-child(n+2){display:none}.ttrack.show-1 .tcard:nth-child(1){display:none}.ttrack.show-1 .tcard:nth-child(2){display:flex}.ttrack.show-2 .tcard:nth-child(1),.ttrack.show-2 .tcard:nth-child(2){display:none}.ttrack.show-2 .tcard:nth-child(3){display:flex}}
+
+/* ============ CTA FINAL ============ */
+.cta-final{
+  background:var(--red);
+  padding:clamp(90px,12vw,160px) var(--pad);
+  text-align:center;
+  position:relative;overflow:hidden;
+}
+.cta-final::before{
+  content:"";position:absolute;left:-20%;right:-20%;top:-50%;bottom:-50%;
+  background:repeating-linear-gradient(45deg,transparent 0 60px, rgba(255,255,255,.04) 60px 61px);
+  pointer-events:none;
+}
+.cta-final h2{
+  font:900 clamp(48px,8vw,128px)/.9 "Barlow Condensed",sans-serif;
+  text-transform:uppercase;letter-spacing:-.01em;color:#fff;margin:0 0 30px;max-width:1100px;margin-inline:auto;
+}
+.cta-final h2 .outline-white{color:transparent;-webkit-text-stroke:2px #fff}
+.cta-final p{color:rgba(255,255,255,.85);max-width:540px;margin:0 auto 36px;font-size:17px;line-height:1.55}
+.cta-pulse{position:relative;display:inline-flex}
+.cta-pulse::before{
+  content:"";position:absolute;inset:-4px;border-radius:0;
+  border:2px solid #fff;clip-path:inherit;animation:pulseRing 1.8s ease-out infinite;
+  pointer-events:none;
+}
+@keyframes pulseRing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+.cta-contact{display:flex;gap:30px;justify-content:center;margin-top:40px;flex-wrap:wrap;color:rgba(255,255,255,.9);font-size:13px}
+.cta-contact .item{display:flex;align-items:center;gap:8px;font:500 12px/1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase}
+
+/* ============ FOOTER ============ */
+.footer{background:#050505;padding:80px var(--pad) 30px;color:#bbb}
+.footer-grid{
+  display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:50px;
+  max-width:var(--maxw);margin:0 auto;
+}
+.footer h5{font:800 14px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.16em;color:#fff;margin:0 0 18px}
+.footer ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.footer ul a{color:#999;font-size:14px;transition:color .2s}
+.footer ul a:hover{color:var(--red)}
+.footer .desc{color:#888;margin:14px 0 22px;line-height:1.55;font-size:14px;max-width:320px}
+.socials{display:flex;gap:10px}
+.socials a{
+  width:38px;height:38px;border:1px solid #222;display:inline-flex;align-items:center;justify-content:center;
+  color:#bbb;transition:background .2s, color .2s, border-color .2s;
+}
+.socials a:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.copy{
+  border-top:1px solid #161616;margin-top:60px;padding-top:24px;
+  display:flex;justify-content:space-between;gap:14px;
+  color:#666;font:500 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;
+  max-width:var(--maxw);margin-left:auto;margin-right:auto;flex-wrap:wrap;
+}
+@media (max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:36px}}
+@media (max-width:520px){.footer-grid{grid-template-columns:1fr}}
+
+/* clip-path diagonal section dividers between dark/light */
+.diag-top{clip-path:polygon(0 30px,100% 0,100% 100%,0 100%)}
+.diag-bot{clip-path:polygon(0 0,100% 0,100% calc(100% - 30px),0 100%)}
+
+/* ============ HERO VISUAL — Signal Stage ============ */
+.hero-right{
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;animation:fadeUp .9s 1.05s var(--ease) forwards;
+}
+.engine-stage{
+  position:relative;width:100%;aspect-ratio:1/1;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Sonar / signal pulse rings that expand outward */
+.e-sonar{
+  position:absolute;
+  width:36%;height:36%;
+  border-radius:50%;
+  border:1px solid rgba(255,43,43,.55);
+  animation:sonarPulse 3.2s ease-out infinite;
+  z-index:0;
+  pointer-events:none;
+}
+.e-sonar.s2{animation-delay:1.07s;}
+.e-sonar.s3{animation-delay:2.13s;}
+@keyframes sonarPulse{
+  0%  {transform:scale(.85);opacity:.85;}
+  100%{transform:scale(2.6); opacity:0;}
+}
+
+/* Two clean rings */
+.e-rings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+.e-ring{position:absolute;border-radius:50%;}
+.e-ring.er1{
+  width:92%;height:92%;
+  border:1px solid rgba(255,255,255,.07);
+}
+.e-ring.er2{
+  width:70%;height:70%;
+  border:1px dashed rgba(255,43,43,.30);
+  animation:eRingCW 24s linear infinite;
+}
+@keyframes eRingCW{to{transform:rotate(360deg)}}
+
+/* Tick marks that ride on er2 */
+.e-ticks{
+  position:absolute;width:70%;height:70%;
+  animation:eRingCW 24s linear infinite;
+  pointer-events:none;z-index:1;
+}
+
+/* Central brand mark + glow */
+.e-center{
+  position:relative;z-index:4;
+  display:flex;align-items:center;justify-content:center;
+}
+.e-glow{
+  position:absolute;inset:-80%;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,43,43,.24) 0%,rgba(255,43,43,.07) 45%,transparent 68%);
+  animation:eGlowPulse 3.2s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes eGlowPulse{
+  0%,100%{transform:scale(1);   opacity:.8;}
+  50%     {transform:scale(1.18);opacity:1;}
+}
+.e-logo-mark{
+  position:relative;z-index:1;
+  width:clamp(110px,14vw,168px);height:clamp(110px,14vw,168px);
+  border-radius:50%;object-fit:cover;
+  filter:drop-shadow(0 0 18px rgba(255,43,43,.55)) drop-shadow(0 2px 8px rgba(0,0,0,.8));
+  animation:eLogoBob 4.2s ease-in-out infinite;
+}
+@keyframes eLogoBob{
+  0%,100%{transform:translateY(-5px);}
+  50%    {transform:translateY( 5px);}
+}
+
+/* Stat labels at cardinal positions */
+.e-stat{
+  position:absolute;z-index:5;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  pointer-events:none;
+}
+.e-stat .sv{
+  font:900 clamp(20px,2.4vw,32px)/1 "Barlow Condensed",sans-serif;
+  text-transform:uppercase;color:#fff;letter-spacing:-.01em;
+}
+.e-stat .sv em{color:var(--red);font-style:normal;font-size:.78em;font-weight:900;}
+.e-stat .sl{
+  font:500 8.5px/1 "JetBrains Mono",monospace;
+  letter-spacing:.17em;text-transform:uppercase;color:var(--mute);
+}
+.e-stat.st-top  {top:5%;   left:50%;transform:translateX(-50%);text-align:center;}
+.e-stat.st-right{top:50%;  right:5%;transform:translateY(-50%);text-align:center;}
+.e-stat.st-bot  {bottom:5%;left:50%;transform:translateX(-50%);text-align:center;}
+.e-stat.st-left {top:50%;  left:5%; transform:translateY(-50%);text-align:center;}
+
+/* Corner HUD brackets */
+.e-hud{position:absolute;inset:0;pointer-events:none;z-index:7;}
+.e-ck{position:absolute;width:16px;height:16px;}
+.e-ck.tl{top:0;left:0; border-top:1px solid rgba(255,255,255,.3);border-left:1px solid rgba(255,255,255,.3);}
+.e-ck.tr{top:0;right:0;border-top:1px solid rgba(255,255,255,.3);border-right:1px solid rgba(255,255,255,.3);}
+.e-ck.bl{bottom:0;left:0; border-bottom:1px solid rgba(255,255,255,.3);border-left:1px solid rgba(255,255,255,.3);}
+.e-ck.br{bottom:0;right:0;border-bottom:1px solid rgba(255,255,255,.3);border-right:1px solid rgba(255,255,255,.3);}
+.e-hl{
+  position:absolute;
+  font:500 8px/1 "JetBrains Mono",monospace;
+  letter-spacing:.2em;text-transform:uppercase;color:#333;
+}
+.e-hl.htl{top:5px;left:20px;}
+.e-hl.htr{top:5px;right:20px;text-align:right;}
+.e-hl.hbl{bottom:5px;left:20px;}
+.e-hl.hbr{bottom:5px;right:20px;text-align:right;}
+
+</style>
+</head>
+<body>
+
+<!-- ============ COMPONENTS ============ -->
+<site-header></site-header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero" data-screen-label="01 Hero">
+  <div class="corner-ticks">
+    <span class="tk tl"></span><span class="tk tr"></span><span class="tk bl"></span><span class="tk br"></span>
+    <span class="corner-label cl-tr">Maracaibo · VE</span>
+    <span class="corner-label cl-br">Est. 2018</span>
+  </div>
+
+  <div class="particles" id="particles" aria-hidden="true"></div>
+  <div class="hero-bg-word" aria-hidden="true">MOTO</div>
+
+  <div class="hero-grid">
+    <!-- LEFT: text content -->
+    <div class="hero-left">
+      <div class="hero-eyebrow-row">
+        <span class="pill"><span class="pulse"></span>Stock disponible</span>
+        <span class="eyebrow">Repuestos · Originales &amp; Alternativos</span>
+      </div>
+
+      <h1 class="hero-title" data-parallax="0.15">
+        <span class="line"><span class="word">POTENCIA</span></span>
+        <span class="line"><span class="word outline-stroke">SIN LÍMITES</span></span>
+      </h1>
+
+      <p class="hero-sub">Repuestos originales y alternativos para tu moto. Más de <strong>500 modelos</strong> en inventario, envíos a toda Venezuela y asesoría técnica directa de mecánicos certificados.</p>
+
+      <div class="hero-ctas">
+        <a class="btn btn-red" href="#productos">Ver Catálogo
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#contacto">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3.2-6.4L20 4l-1.6 3.2A8 8 0 0 1 20 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 11.5c.7 1.5 1.9 2.7 3.4 3.4l1.5-1.3c.3-.3.7-.4 1.1-.2l2.5 1c.4.2.6.6.6 1v2c0 .6-.5 1.1-1.1 1.1A11 11 0 0 1 5.5 7.6c0-.6.5-1.1 1.1-1.1h2c.4 0 .8.2 1 .6l1 2.5c.2.4 0 .8-.2 1.1L8.5 11.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          WhatsApp
+        </a>
+      </div>
+
+      <div class="hero-meta">
+        <div class="item"><div class="k">Marcas</div><div class="v">12<small>+</small></div></div>
+        <div class="item"><div class="k">Stock SKU</div><div class="v">2,400<small>+</small></div></div>
+        <div class="item"><div class="k">Entrega</div><div class="v">24<small>h</small></div></div>
+      </div>
+    </div><!-- /hero-left -->
+
+    <!-- RIGHT: Engine Diagnostic Stage -->
+    <div class="hero-right">
+      <div class="engine-stage" aria-hidden="true">
+
+        <!-- Sonar signal pulses expanding from center -->
+        <span class="e-sonar"></span>
+        <span class="e-sonar s2"></span>
+        <span class="e-sonar s3"></span>
+
+        <!-- Rotating rings -->
+        <div class="e-rings">
+          <span class="e-ring er1"></span>
+          <span class="e-ring er2"></span>
+        </div>
+
+        <!-- Tick marks on dashed ring -->
+        <svg class="e-ticks" viewBox="0 0 200 200" fill="none">
+          <g stroke="rgba(255,43,43,.5)" stroke-linecap="round" stroke-width="1.5">
+            <line x1="100" y1="4"   x2="100" y2="14"/>
+            <line x1="100" y1="186" x2="100" y2="196"/>
+            <line x1="4"   y1="100" x2="14"  y2="100"/>
+            <line x1="186" y1="100" x2="196" y2="100"/>
+            <line x1="32"  y1="32"  x2="39"  y2="39"/>
+            <line x1="168" y1="32"  x2="161" y2="39"/>
+            <line x1="32"  y1="168" x2="39"  y2="161"/>
+            <line x1="168" y1="168" x2="161" y2="161"/>
+          </g>
+          <g stroke="rgba(255,255,255,.18)" stroke-linecap="round" stroke-width="1">
+            <line x1="145" y1="6"   x2="143" y2="12"/>
+            <line x1="55"  y1="6"   x2="57"  y2="12"/>
+            <line x1="194" y1="55"  x2="188" y2="57"/>
+            <line x1="194" y1="145" x2="188" y2="143"/>
+            <line x1="6"   y1="55"  x2="12"  y2="57"/>
+            <line x1="6"   y1="145" x2="12"  y2="143"/>
+            <line x1="145" y1="194" x2="143" y2="188"/>
+            <line x1="55"  y1="194" x2="57"  y2="188"/>
+          </g>
+        </svg>
+
+        <!-- Central brand mark with ambient glow -->
+        <div class="e-center">
+          <div class="e-glow"></div>
+          <img class="e-logo-mark" src="LOGO2.png" alt="" style="border-radius:50%;object-fit:cover;aspect-ratio:1/1;"/>
+        </div>
+
+        <!-- Clean stat labels -->
+        <div class="e-stat st-top">
+          <span class="sv">500<em>+</em></span>
+          <span class="sl">Modelos</span>
+        </div>
+        <div class="e-stat st-right">
+          <span class="sv">24<em>h</em></span>
+          <span class="sl">Entrega</span>
+        </div>
+        <div class="e-stat st-bot">
+          <span class="sv">12<em>+</em></span>
+          <span class="sl">Marcas</span>
+        </div>
+        <div class="e-stat st-left">
+          <span class="sv">8<em> años</em></span>
+          <span class="sl">Exp.</span>
+        </div>
+
+        <!-- Corner HUD brackets -->
+        <div class="e-hud">
+          <span class="e-ck tl"></span>
+          <span class="e-ck tr"></span>
+          <span class="e-ck bl"></span>
+          <span class="e-ck br"></span>
+          <span class="e-hl htl">SYS · ONLINE</span>
+          <span class="e-hl hbr">MG · 2024</span>
+        </div>
+
+      </div><!-- /engine-stage -->
+    </div><!-- /hero-right -->
+  </div>
+
+  <div class="scroll-ind" aria-hidden="true">
+    <span>Scroll</span>
+    <span class="stick"></span>
+  </div>
+</section>
+
+<!-- diagonal break to red stats -->
+<div class="sep-diag-down" aria-hidden="true"></div>
+
+<!-- ============ STATS ============ -->
+<section class="stats" id="stats" aria-label="Cifras" data-screen-label="02 Stats">
+  <div class="stats-grid" id="stats-grid">
+    <div class="stat"><div class="n" data-count="500" data-suffix="+">0</div><div class="l">Modelos en stock</div></div>
+    <div class="stat"><div class="n" data-count="8" data-suffix=" años">0</div><div class="l">de Experiencia</div></div>
+    <div class="stat"><div class="n" data-count="2000" data-suffix="+">0</div><div class="l">Clientes atendidos</div></div>
+    <div class="stat"><div class="n" data-count="24" data-suffix="h">0</div><div class="l">Entrega rápida</div></div>
+  </div>
+</section>
+
+<!-- ============ CATEGORIES ============ -->
+<section class="section section-dark" id="categorias" data-screen-label="03 Categorías">
+  <div class="section-head reveal">
+    <div class="left">
+      <div class="eyebrow">Catálogo por sistema</div>
+      <h2 class="h2" style="margin-top:14px">Encuentra tu repuesto<br/><span class="outline-stroke">en segundos.</span></h2>
+      <p>Inventario organizado por sistema mecánico. Todas las piezas son verificadas por nuestro equipo técnico antes de salir del almacén.</p>
+    </div>
+    <div class="right">
+      <span class="index-label">06 categorías</span>
+      <a class="btn btn-red btn-sm" href="#productos">Ver todo
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <div class="cat-grid reveal-stagger" id="cat-grid"></div>
+</section>
+
+<!-- ============ PRODUCTS ============ -->
+<section class="section section-light" id="productos" data-screen-label="04 Productos">
+  <div class="section-head reveal">
+    <div class="left">
+      <div class="eyebrow">Lo más buscado</div>
+      <h2 class="h2" style="margin-top:14px">Productos<br/>destacados.</h2>
+      <p>Los repuestos con mayor rotación este mes. Precios actualizados en bolívares y dólares al cambio del BCV.</p>
+    </div>
+    <div class="right">
+      <span class="index-label">Tasa BCV: Bs 36,42</span>
+      <a class="btn btn-dark btn-sm" href="#contacto">Hablar con asesor</a>
+    </div>
+  </div>
+
+  <div class="prod-grid reveal-stagger" id="prod-grid"></div>
+</section>
+
+<!-- ============ WHY US ============ -->
+<section class="section section-darker" id="nosotros" data-screen-label="05 Nosotros">
+  <div class="why">
+    <div class="reveal">
+      <div class="eyebrow">Por qué elegirnos</div>
+      <h2 class="h2" style="margin:14px 0 0">Mecánica de<br/><span class="outline-stroke">precisión.</span></h2>
+      <p style="color:#9d9d9d;margin-top:14px;max-width:480px;line-height:1.55;font-size:15px">Ocho años abasteciendo a talleres, motorizados y delivery en toda Venezuela. Lo que nos diferencia:</p>
+
+      <div class="why-points">
+        <div class="why-pt">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div><h4>Garantía verificada</h4><p>Repuestos con código de origen, factura fiscal y 90 días de garantía contra defectos de fábrica.</p></div>
+        </div>
+        <div class="why-pt">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div><h4>Asesoría técnica</h4><p>Mecánicos certificados al teléfono. Te ayudamos a identificar el repuesto exacto antes de comprar.</p></div>
+        </div>
+        <div class="why-pt">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="7" width="13" height="10" rx="1" stroke="currentColor" stroke-width="2"/><path d="M15 10h4l3 3v4h-7" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6" cy="18" r="2" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
+          <div><h4>Entrega 24h</h4><p>Despachos diarios a Caracas, Maracay y Valencia. MRW y Zoom para el interior del país.</p></div>
+        </div>
+        <div class="why-pt">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1v6m0 10v6M4.2 4.2l4.3 4.3m7 7 4.3 4.3M1 12h6m10 0h6M4.2 19.8l4.3-4.3m7-7 4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div><h4>Precios al BCV</h4><p>Tasa transparente actualizada al día. Pagas en Bs, USD, Zelle, Pago Móvil o transferencia.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="helmet-stage reveal" aria-hidden="true">
+      <div class="rings">
+        <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="ring r4"></span>
+      </div>
+      <svg class="lines" viewBox="0 0 200 200" fill="none">
+        <g stroke="#FF2B2B" stroke-width="1" stroke-linecap="round" opacity=".6">
+          <path d="M100 14 L100 26"/>
+          <path d="M100 174 L100 186"/>
+          <path d="M14 100 L26 100"/>
+          <path d="M174 100 L186 100"/>
+          <path d="M40 40 L48 48"/>
+          <path d="M152 152 L160 160"/>
+          <path d="M160 40 L152 48"/>
+          <path d="M48 152 L40 160"/>
+        </g>
+        <g stroke="rgba(255,255,255,.35)" stroke-width="1">
+          <circle cx="100" cy="100" r="86" stroke-dasharray="2 6"/>
+        </g>
+      </svg>
+      <svg class="helmet-svg" viewBox="0 0 200 200" fill="none" aria-hidden="true" style="width:72%;height:72%">
+        <defs>
+          <g id="tooth">
+            <path d="M-7 -86 L-5 -98 L5 -98 L7 -86 Z" fill="#fff"/>
+          </g>
+        </defs>
+        <!-- outer sprocket disc -->
+        <circle cx="100" cy="100" r="86" fill="#fff"/>
+        <!-- teeth around the rim -->
+        <g transform="translate(100 100)">
+          <use href="#tooth"/>
+          <use href="#tooth" transform="rotate(20)"/>
+          <use href="#tooth" transform="rotate(40)"/>
+          <use href="#tooth" transform="rotate(60)"/>
+          <use href="#tooth" transform="rotate(80)"/>
+          <use href="#tooth" transform="rotate(100)"/>
+          <use href="#tooth" transform="rotate(120)"/>
+          <use href="#tooth" transform="rotate(140)"/>
+          <use href="#tooth" transform="rotate(160)"/>
+          <use href="#tooth" transform="rotate(180)"/>
+          <use href="#tooth" transform="rotate(200)"/>
+          <use href="#tooth" transform="rotate(220)"/>
+          <use href="#tooth" transform="rotate(240)"/>
+          <use href="#tooth" transform="rotate(260)"/>
+          <use href="#tooth" transform="rotate(280)"/>
+          <use href="#tooth" transform="rotate(300)"/>
+          <use href="#tooth" transform="rotate(320)"/>
+          <use href="#tooth" transform="rotate(340)"/>
+        </g>
+        <!-- inner red ring -->
+        <circle cx="100" cy="100" r="66" fill="#0A0A0A"/>
+        <circle cx="100" cy="100" r="62" fill="#FF2B2B"/>
+        <!-- spoke cutouts -->
+        <g fill="#0A0A0A">
+          <circle cx="100" cy="54" r="9"/>
+          <circle cx="100" cy="146" r="9"/>
+          <circle cx="54" cy="100" r="9"/>
+          <circle cx="146" cy="100" r="9"/>
+          <circle cx="68" cy="68" r="7"/>
+          <circle cx="132" cy="68" r="7"/>
+          <circle cx="68" cy="132" r="7"/>
+          <circle cx="132" cy="132" r="7"/>
+        </g>
+        <!-- center hub -->
+        <circle cx="100" cy="100" r="28" fill="#0A0A0A"/>
+        <circle cx="100" cy="100" r="22" fill="#fff"/>
+        <circle cx="100" cy="100" r="8" fill="#FF2B2B"/>
+        <!-- center cross -->
+        <g stroke="#0A0A0A" stroke-width="2" stroke-linecap="round">
+          <path d="M100 86 L100 114"/>
+          <path d="M86 100 L114 100"/>
+        </g>
+      </svg>
+      <span class="pulser p1"></span>
+      <span class="pulser p2" style="animation-delay:.4s"></span>
+      <span class="pulser p3" style="animation-delay:.8s"></span>
+      <span class="tick tk-1">RPM · 12,400</span>
+      <span class="tick tk-2">TORQUE · 48Nm</span>
+      <span class="tick tk-3">STOCK · OK</span>
+      <span class="tick tk-4">QC · PASS</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<section class="marquee" aria-label="Marcas compatibles" data-screen-label="06 Marcas">
+  <div class="marq-track" id="marq-track"></div>
+</section>
+
+<!-- ============ TESTIMONIOS ============ -->
+<section class="section section-light" id="testimonios" data-screen-label="07 Testimonios">
+  <div class="section-head reveal">
+    <div class="left">
+      <div class="eyebrow">Confianza ganada</div>
+      <h2 class="h2" style="margin-top:14px">Lo que dicen<br/>nuestros clientes.</h2>
+      <p>Mecánicos, motorizados de delivery y dueños de flotas que ya hicieron de MotoGonpaz su proveedor de confianza.</p>
+    </div>
+    <div class="right">
+      <span class="index-label">★ 4.9 · 312 reseñas</span>
+    </div>
+  </div>
+
+  <div class="tslider">
+    <div class="ttrack reveal-stagger" id="ttrack"></div>
+    <div class="tdots" id="tdots" role="tablist" aria-label="Testimonios"></div>
+  </div>
+</section>
+
+<!-- ============ CTA FINAL ============ -->
+<section class="cta-final" id="contacto" data-screen-label="08 CTA">
+  <h2 style="margin-top:0">¿Listo para <span class="outline-white">potenciar</span><br/>tu moto?</h2>
+  <p>Cotiza por WhatsApp y recibe tu repuesto en 24h. Sin vueltas, sin tasas escondidas, sin promesas que no cumplimos.</p>
+  <span class="cta-pulse">
+    <a class="btn btn-white" href="#" id="wa-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="width:16px;height:16px"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.3c1.4.8 3.1 1.3 4.8 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2zm5.8 14.3c-.2.7-1.2 1.3-1.9 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.9-4.4-5-4.6-.1-.2-1.2-1.6-1.2-3.1 0-1.5.8-2.2 1-2.5.3-.3.6-.4.8-.4h.6c.2 0 .5 0 .7.5l.9 2.2c.1.2.1.4 0 .6l-.4.5-.4.5c-.1.2-.2.4-.1.6.1.2.6 1 1.3 1.6.9.8 1.6 1.1 1.8 1.2.2.1.4.1.5-.1l.7-.9c.2-.2.4-.2.6-.1l1.9.9c.2.1.4.2.5.3.1.3.1.9-.1 1.6z"/></svg>
+      Cotizar por WhatsApp
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </span>
+
+  <div class="cta-contact">
+    <span class="item">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:14px;height:14px"><path d="M20 12a8 8 0 1 1-3.2-6.4L20 4l-1.6 3.2A8 8 0 0 1 20 12z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      +58 424 680 1808
+    </span>
+    <span class="item">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:14px;height:14px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1 1 18 0z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/></svg>
+      Barrio la Victoria, Maracaibo
+    </span>
+    <span class="item">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style="width:14px;height:14px"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Lun–Sáb 8:00 – 18:00
+    </span>
+  </div>
+</section>
+
+<!-- ============ COMPONENTS ============ -->
+<site-footer></site-footer>
+
+</main>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+<script src="components.js"></script>
+<script>
+
+/* ====================== RIPPLE ====================== */
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.btn');if(!btn)return;
+  const r=document.createElement('span');r.className='ripple';
+  const rect=btn.getBoundingClientRect();
+  const sz=Math.max(rect.width,rect.height);
+  r.style.width=r.style.height=sz+'px';
+  r.style.left=(e.clientX-rect.left-sz/2)+'px';
+  r.style.top=(e.clientY-rect.top-sz/2)+'px';
+  btn.appendChild(r);setTimeout(()=>r.remove(),650);
+});
+
+/* ====================== PARTICLES ====================== */
+(function(){
+  const p=document.getElementById('particles');
+  const N=24;
+  for(let i=0;i<N;i++){
+    const el=document.createElement('span');
+    el.className='particle'+(i%6===0?' red':'');
+    const x=Math.random()*100,delay=Math.random()*16,dur=14+Math.random()*16,mx=(Math.random()-.5)*120;
+    el.style.left=x+'%';
+    el.style.top='110%';
+    el.style.animationDelay=delay+'s';
+    el.style.animationDuration=dur+'s';
+    el.style.setProperty('--mx',mx+'px');
+    p.appendChild(el);
+  }
+})();
+
+/* ====================== REVEAL ON SCROLL ====================== */
+(function(){
+  const io=new IntersectionObserver((ent)=>{
+    ent.forEach(en=>{
+      if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}
+    });
+  },{threshold:.12});
+  document.querySelectorAll('.reveal,.reveal-stagger').forEach(el=>io.observe(el));
+})();
+
+/* ====================== COUNTERS ====================== */
+(function(){
+  const io=new IntersectionObserver((ent)=>{
+    ent.forEach(en=>{
+      if(!en.isIntersecting)return;
+      const el=en.target;
+      const target=+el.dataset.count;
+      const suf=el.dataset.suffix||'';
+      const dur=1400;const t0=performance.now();
+      function step(t){
+        const k=Math.min(1,(t-t0)/dur);
+        const ease=1-Math.pow(1-k,3);
+        const v=Math.floor(target*ease);
+        el.textContent=v.toLocaleString('es-VE')+suf;
+        if(k<1)requestAnimationFrame(step);
+        else el.textContent=target.toLocaleString('es-VE')+suf;
+      }
+      requestAnimationFrame(step);
+      io.unobserve(el);
+    });
+  },{threshold:.35});
+  document.querySelectorAll('[data-count]').forEach(el=>io.observe(el));
+})();
+
+/* ====================== DATA ====================== */
+const CATS=[
+  {n:'Motor',c:'412 productos',ic:'<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="1" stroke="currentColor" stroke-width="2"/><path d="M3 10v4M21 10v4M10 3h4M10 21h4M9 9h6v6H9z" stroke="currentColor" stroke-width="2"/></svg>'},
+  {n:'Frenos',c:'186 productos',ic:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'},
+  {n:'Suspensión',c:'128 productos',ic:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 2v4M12 18v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 6h8M8 18h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 7 14 9 10 11 14 13 10 15 14 17" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'},
+  {n:'Eléctrico',c:'231 productos',ic:'<svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'},
+  {n:'Carrocería',c:'94 productos',ic:'<svg viewBox="0 0 24 24" fill="none"><path d="M3 18h18l-2-7H8l-3 4H3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="18" r="2.5" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2.5" stroke="currentColor" stroke-width="2"/></svg>'},
+  {n:'Transmisión',c:'162 productos',ic:'<svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="12" r="4" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="12" r="2" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/><path d="M12 12h4" stroke="currentColor" stroke-width="2"/></svg>'},
+];
+const PRODS=[
+  {n:'Kit de Pastillas Freno Delantero',cat:'Frenos',badge:'Disponible',usd:'18,50',bs:'673,77'},
+  {n:'Pistón + Anillos Std. 150cc',cat:'Motor',badge:'Oferta',badgeCol:'red',usd:'34,90',bs:'1.271,06'},
+  {n:'Amortiguador Trasero Reforzado',cat:'Suspensión',badge:'Nuevo',badgeCol:'dark',usd:'62,00',bs:'2.258,04'},
+  {n:'Batería 12V 7Ah Gel',cat:'Eléctrico',badge:'Popular',badgeCol:'gold',usd:'42,00',bs:'1.529,64'},
+  {n:'Cadena 428H · 120 Eslabones',cat:'Transmisión',badge:'Disponible',usd:'22,50',bs:'819,45'},
+  {n:'Filtro Aceite Universal',cat:'Motor',badge:'Oferta',badgeCol:'red',usd:'6,90',bs:'251,30'},
+  {n:'Carenado Frontal Tipo Original',cat:'Carrocería',badge:'Disponible',usd:'48,00',bs:'1.748,16'},
+  {n:'Bujía Doble Electrodo (par)',cat:'Eléctrico',badge:'Nuevo',badgeCol:'dark',usd:'9,40',bs:'342,35'},
+];
+const BRANDS=['Yamasaki','Hondaira','Suzaki','Kawazo','TVS-Pro','AKT-Moto','Bera-X','Bajai','Empire','Skygo','Genesis','Linhai'];
+const TESTS=[
+  {q:'Tengo flota de 14 motos para delivery y MotoGonpaz me resuelve a todas. Los precios al BCV y la entrega al día siguiente — impecable.',n:'Carlos Méndez',s:'Flota Yummy · Maracaibo',c:'#FF2B2B'},
+  {q:'Soy mecánico desde hace 20 años. El asesoramiento técnico que dan es de verdad. No te venden cualquier vaina, te buscan la pieza exacta.',n:'José Rodríguez',s:'Taller JR · Maracay',c:'#0A0A0A'},
+  {q:'Me llegó a Maracaibo en 2 días, con factura y todo. El amortiguador era idéntico al original. Voy a seguir comprando aquí, fijo.',n:'Andrea Pérez',s:'Cliente · Maracaibo',c:'#1A1A1A'},
+  {q:'Lo que más valoro es la honestidad. Si la pieza no existe original, te lo dicen y te ofrecen una alternativa de calidad. Cero adornos.',n:'Luis Hernández',s:'Moto-taxi · Valencia',c:'#FF2B2B'},
+  {q:'Estaba parado por una pieza eléctrica y nadie la conseguía. En MotoGonpaz me la consiguieron el mismo día. Salvavidas.',n:'Roberto Silva',s:'Delivery PedidosYa · Maracaibo',c:'#0A0A0A'},
+  {q:'Compro repuestos para mi escuela de manejo. Siempre originales, siempre con garantía. Llevo 3 años con ellos sin queja.',n:'María Castillo',s:'Escuela Vial Centro · Maracaibo',c:'#1A1A1A'},
+];
+
+/* ====================== RENDER CATS ====================== */
+(function(){
+  const wrap=document.getElementById('cat-grid');
+  CATS.forEach((c,i)=>{
+    const el=document.createElement('a');
+    el.href='#productos';el.className='cat';
+    el.innerHTML=`
+      <div class="cat-head">
+        <div class="cat-ic">${c.ic}</div>
+      </div>
+      <svg class="cat-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <div class="cat-name">${c.n}</div>
+        <div class="cat-count">${c.c}</div>
+      </div>`;
+    wrap.appendChild(el);
+  });
+})();
+
+/* ====================== RENDER PRODUCTS ====================== */
+(function(){
+  const wrap=document.getElementById('prod-grid');
+  PRODS.forEach(p=>{
+    const el=document.createElement('article');el.className='prod';
+    const badgeClass=p.badgeCol==='dark'?'dark':p.badgeCol==='gold'?'gold':'';
+    el.innerHTML=`
+      <div class="prod-img">
+        <span class="badge ${badgeClass}">${p.badge}</span>
+        <span class="ph-mono">Foto · ${p.cat}</span>
+      </div>
+      <div class="prod-body">
+        <span class="prod-cat">${p.cat}</span>
+        <h3 class="prod-name">${p.n}</h3>
+        <div class="prod-price-row">
+          <div class="prod-price">
+            <span class="usd">$ ${p.usd}</span>
+            <span class="bs">Bs ${p.bs}</span>
+          </div>
+          <button class="add" aria-label="Agregar ${p.n}">
+            <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>`;
+    wrap.appendChild(el);
+  });
+})();
+
+/* ====================== RENDER MARQUEE ====================== */
+(function(){
+  const tr=document.getElementById('marq-track');
+  const items=[...BRANDS,...BRANDS];
+  items.forEach(b=>{
+    const el=document.createElement('span');el.className='marq-item';
+    el.innerHTML=`<span class="dot"></span>${b}`;
+    tr.appendChild(el);
+  });
+})();
+
+/* ====================== RENDER TESTIMONIOS + SLIDER ====================== */
+(function(){
+  const tr=document.getElementById('ttrack');const dotsEl=document.getElementById('tdots');
+  let page=0;const groups=[];
+  // group of 3 cards each
+  for(let i=0;i<TESTS.length;i+=3)groups.push(TESTS.slice(i,i+3));
+
+  function render(){
+    tr.innerHTML='';
+    groups[page].forEach(t=>{
+      const initials=t.n.split(' ').map(s=>s[0]).slice(0,2).join('');
+      const el=document.createElement('article');el.className='tcard';
+      el.innerHTML=`
+        <span class="qmark">"</span>
+        <div class="stars">
+          ${'<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .8-5.3 4.7L18 22l-6-4-6 4 1.3-7.5L2 9.8 9 9z"/></svg>'.repeat(5)}
+        </div>
+        <p class="q">${t.q}</p>
+        <div class="who">
+          <span class="avatar" style="background:${t.c}">${initials}</span>
+          <div class="meta">
+            <span class="name">${t.n}</span>
+            <span class="sub">${t.s}</span>
+          </div>
+        </div>`;
+      tr.appendChild(el);
+    });
+    [...dotsEl.children].forEach((d,i)=>d.classList.toggle('on',i===page));
+  }
+
+  groups.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.setAttribute('role','tab');
+    b.setAttribute('aria-label','Página '+(i+1));
+    b.addEventListener('click',()=>{page=i;render()});
+    dotsEl.appendChild(b);
+  });
+  render();
+  // autoplay
+  setInterval(()=>{page=(page+1)%groups.length;render()},6000);
+})();
+
+/* ====================== WhatsApp link ====================== */
+document.getElementById('wa-btn').addEventListener('click',e=>{
+  e.preventDefault();
+  const txt=encodeURIComponent('Hola MotoGonpaz, quisiera cotizar un repuesto:');
+  window.open('https://api.whatsapp.com/send?phone=584246801808&text='+txt,'_blank');
+});
+</script>
+
+</body>
+</html>

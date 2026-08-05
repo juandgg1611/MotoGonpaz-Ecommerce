@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Productos — MotoGonpaz</title>
+<link rel="icon" type="image/png" href="LOGO2.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+<style>
+:root{--red:#FF2B2B;--red-dark:#cc1f1f;--black:#0A0A0A;--ink:#111111;--char:#1A1A1A;--line:#262626;--mute:#9a9a9a;--white:#fff;--paper:#f6f6f6;--gold:#FFC83D;--maxw:1280px;--pad:clamp(20px,4vw,64px);--h2:clamp(32px,4.6vw,64px);--h3:clamp(22px,2.2vw,30px);--ease:cubic-bezier(.2,.7,.2,1);--t-fast:.18s;--t:.32s;}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Inter",-apple-system,sans-serif;font-size:16px;background:var(--black);color:var(--white);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+::-webkit-scrollbar{width:8px}::-webkit-scrollbar-track{background:#111}::-webkit-scrollbar-thumb{background:var(--red);border-radius:8px}
+::selection{background:var(--red);color:#fff}
+img{max-width:100%;display:block}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}a{color:inherit;text-decoration:none}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:24px;height:1px;background:var(--red)}
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9999;background:var(--black);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;transition:opacity .5s,visibility .5s}
+#loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#loader .logo-mark{animation:spin 2s linear infinite;display:block}
+#loader .brand{font:900 28px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+#loader .brand span{color:var(--red)}
+.bar-track{width:240px;height:3px;background:#1c1c1c;border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;background:var(--red);width:0;animation:fill 1.4s ease forwards}
+.load-pct{font:500 11px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.2em}
+@keyframes fill{to{width:100%}}@keyframes spin{to{transform:rotate(360deg)}}
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:26px var(--pad);transition:background var(--t) var(--ease),border-color var(--t);border-bottom:1px solid transparent}
+.nav.scrolled{background:rgba(10,10,10,.88);backdrop-filter:blur(14px) saturate(140%);border-bottom-color:rgba(255,255,255,.06)}
+.brand-lockup{display:flex;align-items:center;gap:16px}
+.brand-lockup .wordmark{font:900 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#fff}
+.brand-lockup .wordmark .ac{color:var(--red)}
+.nav-links{display:flex;align-items:center;gap:36px;list-style:none;margin:0;padding:0}
+.nav-links a{font:500 13px/1 "Inter",sans-serif;letter-spacing:.04em;color:#e6e6e6;position:relative;padding:6px 0;text-transform:uppercase;transition:color var(--t-fast)}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease)}
+.nav-links a:hover,.nav-links a.active{color:#fff}
+.nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
+.nav-cta{display:flex;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 22px;border-radius:0;font:600 12px/1 "Inter",sans-serif;letter-spacing:.18em;text-transform:uppercase;position:relative;overflow:hidden;transition:background var(--t-fast),color var(--t-fast);border:1px solid transparent;cursor:pointer;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#fff;color:var(--black)}
+.btn-ghost{border-color:#fff;color:#fff}.btn-ghost:hover{background:#fff;color:var(--black)}
+.btn-sm{padding:13px 20px;font-size:12px}.btn svg{width:14px;height:14px}
+.ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.4);animation:ripple .6s linear;pointer-events:none}
+.btn-red .ripple{background:rgba(0,0,0,.18)}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+.burger{display:none;flex-direction:column;gap:5px;padding:8px;border:1px solid #2a2a2a}
+.burger span{width:22px;height:2px;background:#fff;transition:transform .3s var(--ease),opacity .3s}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.mobile-menu{position:fixed;inset:0;background:var(--black);z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
+.mobile-menu.open{opacity:1;visibility:visible}
+.mobile-menu a{font:800 36px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff;letter-spacing:.02em}
+.mobile-menu a:hover{color:var(--red)}
+@media(max-width:900px){.nav-links,.nav-cta .btn{display:none}.burger{display:flex}}
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.reveal-stagger>*{opacity:0;transform:translateY(28px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.reveal-stagger.in>*{opacity:1;transform:none}
+.reveal-stagger.in>*:nth-child(1){transition-delay:.03s}.reveal-stagger.in>*:nth-child(2){transition-delay:.07s}
+.reveal-stagger.in>*:nth-child(3){transition-delay:.11s}.reveal-stagger.in>*:nth-child(4){transition-delay:.15s}
+.reveal-stagger.in>*:nth-child(5){transition-delay:.19s}.reveal-stagger.in>*:nth-child(6){transition-delay:.23s}
+.reveal-stagger.in>*:nth-child(7){transition-delay:.27s}.reveal-stagger.in>*:nth-child(8){transition-delay:.31s}
+.reveal-stagger.in>*:nth-child(9){transition-delay:.35s}.reveal-stagger.in>*:nth-child(10){transition-delay:.39s}
+/* PAGE HERO */
+.page-hero{position:relative;padding:160px var(--pad) 72px;background:var(--black);overflow:hidden}
+.page-hero::before,.page-hero::after{content:"";position:absolute;left:-20%;right:-20%;height:200%;top:-50%;background:linear-gradient(transparent 0,transparent calc(50% - 1px),rgba(255,43,43,.06) 50%,transparent calc(50% + 1px),transparent 100%);background-size:100% 90px;transform:rotate(-12deg);animation:slide 14s linear infinite}
+.page-hero::after{background-size:100% 130px;animation:slide 22s linear infinite reverse;background:linear-gradient(transparent 0,transparent calc(50% - 1px),rgba(255,255,255,.03) 50%,transparent calc(50% + 1px),transparent 100%);background-size:100% 130px}
+@keyframes slide{from{background-position-y:0}to{background-position-y:400px}}
+.page-hero-inner{position:relative;z-index:2;max-width:var(--maxw);margin:0 auto}
+.page-title{font:900 clamp(64px,10vw,140px)/.88 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:-.015em;margin:16px 0 0}
+.page-hero-bg{position:absolute;right:-10px;bottom:-20px;font:900 clamp(100px,18vw,280px)/.8 "Barlow Condensed",sans-serif;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.04);pointer-events:none;z-index:1}
+.outline-red{color:transparent;-webkit-text-stroke:2px var(--red)}
+.line { display: block; overflow: hidden; }
+.word { display: block; transform: translateY(100%); animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes slideUp { 0% { transform: translateY(100%); } 100% { transform: translateY(0); } }
+/* FILTER BAR */
+.filter-bar{position:sticky;top:78px;z-index:50;background:rgba(10,10,10,.95);backdrop-filter:blur(16px);border-bottom:1px solid #1a1a1a;padding:14px var(--pad)}
+.filter-inner{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.chip{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;padding:9px 16px;border:1px solid #2a2a2a;color:var(--mute);background:transparent;cursor:pointer;transition:background var(--t-fast),color var(--t-fast),border-color var(--t-fast)}
+.chip:hover{border-color:#555;color:#fff}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.filter-count{font:500 11px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.14em;margin-left:auto}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.search-input{background:#111;border:1px solid #2a2a2a;color:#fff;padding:9px 12px 9px 36px;font:500 12px/1 "JetBrains Mono",monospace;letter-spacing:.1em;outline:none;transition:border-color var(--t-fast);width:200px}
+.search-input:focus{border-color:var(--red)}
+.search-input::placeholder{color:#444}
+/* PRODUCT SECTION */
+.prod-section{padding:64px var(--pad) 0}
+.prod-section:last-child{padding-bottom:80px}
+.cat-head-row{max-width:var(--maxw);margin:0 auto 32px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid #1a1a1a;padding-bottom:20px}
+.cat-head-row .cat-title{font:900 clamp(32px,4vw,52px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:16px}
+.cat-head-row .cat-title span{color:var(--red)}
+.cat-head-row .cat-icon svg{width:28px;height:28px;color:var(--red)}
+.cat-head-row .cat-n{font:500 11px/1 "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.18em;text-transform:uppercase}
+.prod-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;max-width:var(--maxw);margin:0 auto}
+.prod{opacity:0;transform:translateY(30px);background:#fff;color:#111;border:1px solid #ececec;display:flex;flex-direction:column;transition:opacity .5s ease,transform .5s var(--ease),box-shadow .3s var(--ease),border-color .3s;position:relative;overflow:hidden}
+.prod.in{opacity:1;transform:translateY(0)}
+.prod.in:hover{transform:translateY(-5px);box-shadow:0 20px 44px -18px rgba(0,0,0,.22);border-color:#d8d8d8}
+.prod-img{aspect-ratio:4/3;background:repeating-linear-gradient(45deg,#e9e9e9 0 10px,#f0f0f0 10px 20px);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.prod-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.prod-img .ph{font:500 9px/1 "JetBrains Mono",monospace;color:#aaa;letter-spacing:.16em;text-transform:uppercase;z-index:1;text-align:center;padding:4px}
+.badge{position:absolute;top:10px;left:10px;font:600 9px/1 "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;padding:5px 8px;color:#fff;background:var(--red);z-index:2}
+.badge.dark{background:var(--black)}.badge.gold{background:var(--gold);color:#000}
+.prod-body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.prod-cat{font:500 9px/1 "JetBrains Mono",monospace;color:#8a8a8a;letter-spacing:.18em;text-transform:uppercase}
+.prod-name{font:700 15px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.005em;flex:1}
+.prod-price-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
+.prod-price .usd{font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--black)}
+.prod-price .bs{font:500 10px/1 "JetBrains Mono",monospace;color:#8a8a8a;letter-spacing:.06em}
+.prod .add{width:34px;height:34px;border-radius:50%;background:var(--black);color:#fff;display:inline-flex;align-items:center;justify-content:center;transition:background .25s,transform .25s}
+.prod .add:hover{background:var(--red);transform:rotate(90deg)}
+@media(max-width:1100px){.prod-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:820px){.prod-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.prod-grid{grid-template-columns:repeat(2,1fr)}}
+/* FOOTER */
+.footer{background:#050505;padding:80px var(--pad) 30px;color:#bbb}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:50px;max-width:var(--maxw);margin:0 auto}
+.footer h5{font:800 14px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.16em;color:#fff;margin:0 0 18px}
+.footer ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.footer ul a{color:#999;font-size:14px;transition:color .2s}.footer ul a:hover{color:var(--red)}
+.footer .desc{color:#888;margin:14px 0 22px;line-height:1.55;font-size:14px;max-width:320px}
+.socials{display:flex;gap:10px}
+.socials a{width:38px;height:38px;border:1px solid #222;display:inline-flex;align-items:center;justify-content:center;color:#bbb;transition:background .2s,color .2s,border-color .2s}
+.socials a:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.copy{border-top:1px solid #161616;margin-top:60px;padding-top:24px;display:flex;justify-content:space-between;gap:14px;color:#666;font:500 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;max-width:var(--maxw);margin-left:auto;margin-right:auto;flex-wrap:wrap}
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;gap:36px}}
+@media(max-width:520px){.footer-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ============ COMPONENTS ============ -->
+<site-header></site-header>
+
+<main>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="page-hero-bg" aria-hidden="true">PARTS</div>
+  <div class="page-hero-inner">
+    <div class="eyebrow">Catálogo completo</div>
+    <h1 class="page-title">
+      <span class="line"><span class="word">REPUESTOS</span></span>
+      <span class="line"><span class="word outline-red" style="animation-delay:0.1s">DE MOTO</span></span>
+    </h1>
+    <p style="color:#9a9a9a;margin:20px 0 0;font-size:15px;max-width:520px;line-height:1.6">60 referencias en inventario · 6 categorías · Precios al BCV actualizados</p>
+  </div>
+</section>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <button class="chip on" data-cat="all">Todos</button>
+    <button class="chip" data-cat="motor">Motor</button>
+    <button class="chip" data-cat="frenos">Frenos</button>
+    <button class="chip" data-cat="suspension">Suspensión</button>
+    <button class="chip" data-cat="electrico">Eléctrico</button>
+    <button class="chip" data-cat="carroceria">Carrocería</button>
+    <button class="chip" data-cat="transmision">Transmisión</button>
+    <div class="search-wrap" style="margin-left:auto">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input class="search-input" id="prod-search" type="search" placeholder="Buscar repuesto..."/>
+    </div>
+    <span class="filter-count" id="prod-count">60 productos</span>
+  </div>
+</div>
+
+<!-- PRODUCT SECTIONS (rendered by JS) -->
+<div id="sections-wrap"></div>
+
+<!-- FOOTER -->
+<!-- ============ COMPONENTS ============ -->
+<site-footer></site-footer>
+</main>
+
+<script src="components.js"></script>
+<script>
+/* RIPPLE */
+document.addEventListener('click',e=>{
+  const btn=e.target.closest('.btn');if(!btn)return;
+  const r=document.createElement('span');r.className='ripple';
+  const rc=btn.getBoundingClientRect(),sz=Math.max(rc.width,rc.height);
+  r.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-rc.left-sz/2}px;top:${e.clientY-rc.top-sz/2}px`;
+  btn.appendChild(r);setTimeout(()=>r.remove(),650);
+});
+/* REVEAL */
+new IntersectionObserver((ents)=>{
+  ents.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');observer.unobserve(e.target)}});
+},{threshold:.1}).observe;
+const observer=new IntersectionObserver((ents)=>{
+  ents.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');observer.unobserve(e.target)}});
+},{threshold:.1});
+
+
+/* ========== CATALOG DATA ========== */
+const CATS=[
+  {key:'motor',label:'Motor',count:10,
+   icon:'<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="1" stroke="currentColor" stroke-width="2"/><path d="M3 10v4M21 10v4M10 3h4M10 21h4M9 9h6v6H9z" stroke="currentColor" stroke-width="2"/></svg>',
+   prods:[
+    {n:'Pistón + Anillos Std. 150cc',usd:'34,90',bs:'1.271,06',badge:'Oferta',bc:'',img:'img/productos/motor/piston-anillos-150cc.jpg'},
+    {n:'Cigüeñal Completo 125cc',usd:'89,00',bs:'3.241,38',badge:'Disponible',bc:'',img:'img/productos/motor/ciguenyal-125cc.jpg'},
+    {n:'Árbol de Levas Sport',usd:'55,00',bs:'2.003,10',badge:'Nuevo',bc:'dark',img:'img/productos/motor/arbol-levas-sport.jpg'},
+    {n:'Kit de Juntas Motor Completo',usd:'22,50',bs:'819,45',badge:'Disponible',bc:'',img:'img/productos/motor/kit-juntas-motor.jpg'},
+    {n:'Carburador Estándar 150cc',usd:'48,00',bs:'1.748,16',badge:'Disponible',bc:'',img:'img/productos/motor/carburador-150cc.jpg'},
+    {n:'Filtro de Aceite Universal',usd:'6,90',bs:'251,30',badge:'Oferta',bc:'',img:'img/productos/motor/filtro-aceite-universal.jpg'},
+    {n:'Filtro de Aire 150cc',usd:'9,80',bs:'356,92',badge:'Disponible',bc:'',img:'img/productos/motor/filtro-aire-150cc.jpg'},
+    {n:'Empaque de Culata',usd:'14,50',bs:'528,09',badge:'Disponible',bc:'',img:'img/productos/motor/empaque-culata.jpg'},
+    {n:'Bomba de Aceite Completa',usd:'28,00',bs:'1.019,76',badge:'Nuevo',bc:'dark',img:'img/productos/motor/bomba-aceite.jpg'},
+    {n:'Segmentos Motor 150cc',usd:'18,00',bs:'655,56',badge:'Disponible',bc:'',img:'img/productos/motor/segmentos-150cc.jpg'},
+  ]},
+  {key:'frenos',label:'Frenos',count:10,
+   icon:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+   prods:[
+    {n:'Kit Pastillas Freno Delantero',usd:'18,50',bs:'673,77',badge:'Disponible',bc:'',img:'img/productos/frenos/pastillas-delantero.jpg'},
+    {n:'Kit Pastillas Freno Trasero',usd:'16,00',bs:'582,72',badge:'Disponible',bc:'',img:'img/productos/frenos/pastillas-trasero.jpg'},
+    {n:'Disco Freno Delantero 220mm',usd:'32,00',bs:'1.165,44',badge:'Popular',bc:'gold',img:'img/productos/frenos/disco-delantero-220mm.jpg'},
+    {n:'Disco Freno Trasero 180mm',usd:'28,50',bs:'1.037,97',badge:'Disponible',bc:'',img:'img/productos/frenos/disco-trasero-180mm.jpg'},
+    {n:'Zapatas Freno Trasero (par)',usd:'12,00',bs:'437,04',badge:'Disponible',bc:'',img:'img/productos/frenos/zapatas-trasero.jpg'},
+    {n:'Cable Freno Delantero',usd:'8,50',bs:'309,57',badge:'Disponible',bc:'',img:'img/productos/frenos/cable-delantero.jpg'},
+    {n:'Cable Freno Trasero',usd:'7,80',bs:'284,08',badge:'Disponible',bc:'',img:'img/productos/frenos/cable-trasero.jpg'},
+    {n:'Líquido de Frenos DOT4 500ml',usd:'6,50',bs:'236,73',badge:'Oferta',bc:'',img:'img/productos/frenos/liquido-dot4.jpg'},
+    {n:'Cilindro Maestro Delantero',usd:'24,00',bs:'874,08',badge:'Nuevo',bc:'dark',img:'img/productos/frenos/cilindro-maestro.jpg'},
+    {n:'Calibrador Freno Delantero',usd:'38,00',bs:'1.383,96',badge:'Disponible',bc:'',img:'img/productos/frenos/calibrador-delantero.jpg'},
+  ]},
+  {key:'suspension',label:'Suspensión',count:10,
+   icon:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 2v4M12 18v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 6h8M8 18h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M10 7 14 9 10 11 14 13 10 15 14 17" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+   prods:[
+    {n:'Amortiguador Trasero Estándar',usd:'45,00',bs:'1.638,90',badge:'Disponible',bc:'',img:'img/productos/suspension/amortiguador-estandar.jpg'},
+    {n:'Amortiguador Trasero Reforzado',usd:'62,00',bs:'2.258,04',badge:'Popular',bc:'gold',img:'img/productos/suspension/amortiguador-reforzado.jpg'},
+    {n:'Horquilla Delantera Completa',usd:'95,00',bs:'3.459,90',badge:'Nuevo',bc:'dark',img:'img/productos/suspension/horquilla-completa.jpg'},
+    {n:'Resorte Horquilla (par)',usd:'18,00',bs:'655,56',badge:'Disponible',bc:'',img:'img/productos/suspension/resorte-horquilla.jpg'},
+    {n:'Aceite Horquilla SAE10 500ml',usd:'8,50',bs:'309,57',badge:'Disponible',bc:'',img:'img/productos/suspension/aceite-horquilla.jpg'},
+    {n:'Bujes Suspensión (kit 4)',usd:'14,00',bs:'509,88',badge:'Disponible',bc:'',img:'img/productos/suspension/bujes-suspension.jpg'},
+    {n:'Rodamiento Dirección (kit)',usd:'12,50',bs:'455,25',badge:'Nuevo',bc:'dark',img:'img/productos/suspension/rodamiento-direccion.jpg'},
+    {n:'Retenes Horquilla (par)',usd:'16,00',bs:'582,72',badge:'Disponible',bc:'',img:'img/productos/suspension/retenes-horquilla.jpg'},
+    {n:'Tapa Horquilla Aluminio',usd:'9,50',bs:'345,99',badge:'Disponible',bc:'',img:'img/productos/suspension/tapa-horquilla.jpg'},
+    {n:'Kit Completo Suspensión',usd:'135,00',bs:'4.916,70',badge:'Disponible',bc:'',img:'img/productos/suspension/kit-suspension-completo.jpg'},
+  ]},
+  {key:'electrico',label:'Eléctrico',count:10,
+   icon:'<svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+   prods:[
+    {n:'Batería 12V 7Ah Gel',usd:'42,00',bs:'1.529,64',badge:'Popular',bc:'gold',img:'img/productos/electrico/bateria-12v-7ah.jpg'},
+    {n:'Bujía Doble Electrodo (par)',usd:'9,40',bs:'342,35',badge:'Oferta',bc:'',img:'img/productos/electrico/bujiia-doble-electrodo.jpg'},
+    {n:'CDI Universal',usd:'28,00',bs:'1.019,76',badge:'Disponible',bc:'',img:'img/productos/electrico/cdi-universal.jpg'},
+    {n:'Bobina de Encendido',usd:'22,00',bs:'801,24',badge:'Disponible',bc:'',img:'img/productos/electrico/bobina-encendido.jpg'},
+    {n:'Regulador de Voltaje',usd:'18,50',bs:'673,77',badge:'Disponible',bc:'',img:'img/productos/electrico/regulador-voltaje.jpg'},
+    {n:'Estátor/Magneto 150cc',usd:'65,00',bs:'2.367,30',badge:'Nuevo',bc:'dark',img:'img/productos/electrico/estator-magneto-150cc.jpg'},
+    {n:'Motor de Arranque Eléctrico',usd:'55,00',bs:'2.003,10',badge:'Disponible',bc:'',img:'img/productos/electrico/motor-arranque.jpg'},
+    {n:'Faro LED Delantero 12V',usd:'35,00',bs:'1.274,70',badge:'Nuevo',bc:'dark',img:'img/productos/electrico/faro-led-delantero.jpg'},
+    {n:'Intermitentes LED (kit 4)',usd:'14,00',bs:'509,88',badge:'Disponible',bc:'',img:'img/productos/electrico/intermitentes-led.jpg'},
+    {n:'Velocímetro Digital Universal',usd:'28,50',bs:'1.037,97',badge:'Disponible',bc:'',img:'img/productos/electrico/velocimetro-digital.jpg'},
+  ]},
+  {key:'carroceria',label:'Carrocería',count:10,
+   icon:'<svg viewBox="0 0 24 24" fill="none"><path d="M3 18h18l-2-7H8l-3 4H3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="18" r="2.5" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18" r="2.5" stroke="currentColor" stroke-width="2"/></svg>',
+   prods:[
+    {n:'Carenado Frontal Tipo Original',usd:'48,00',bs:'1.748,16',badge:'Disponible',bc:'',img:'img/productos/carroceria/carenado-frontal.jpg'},
+    {n:'Guardabarro Delantero Universal',usd:'22,00',bs:'801,24',badge:'Disponible',bc:'',img:'img/productos/carroceria/guardabarro-delantero.jpg'},
+    {n:'Guardabarro Trasero',usd:'18,50',bs:'673,77',badge:'Disponible',bc:'',img:'img/productos/carroceria/guardabarro-trasero.jpg'},
+    {n:'Asiento Completo Reformado',usd:'55,00',bs:'2.003,10',badge:'Disponible',bc:'',img:'img/productos/carroceria/asiento-completo.jpg'},
+    {n:'Espejos Retrovisores (par)',usd:'12,00',bs:'437,04',badge:'Disponible',bc:'',img:'img/productos/carroceria/espejos-retrovisores.jpg'},
+    {n:'Manubrio Aluminio Reforzado',usd:'28,00',bs:'1.019,76',badge:'Nuevo',bc:'dark',img:'img/productos/carroceria/manubrio-aluminio.jpg'},
+    {n:'Protector de Motor Aluminio',usd:'35,00',bs:'1.274,70',badge:'Disponible',bc:'',img:'img/productos/carroceria/protector-motor.jpg'},
+    {n:'Cubrepolvos Horquilla (par)',usd:'8,00',bs:'291,36',badge:'Oferta',bc:'',img:'img/productos/carroceria/cubrepolvos-horquilla.jpg'},
+    {n:'Estribo Izquierdo',usd:'9,50',bs:'345,99',badge:'Disponible',bc:'',img:'img/productos/carroceria/estribo-izquierdo.jpg'},
+    {n:'Estribo Derecho',usd:'9,50',bs:'345,99',badge:'Disponible',bc:'',img:'img/productos/carroceria/estribo-derecho.jpg'},
+  ]},
+  {key:'transmision',label:'Transmisión',count:10,
+   icon:'<svg viewBox="0 0 24 24" fill="none"><circle cx="8" cy="12" r="4" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="12" r="2" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="12" r="1.2" fill="currentColor"/><path d="M12 12h4" stroke="currentColor" stroke-width="2"/></svg>',
+   prods:[
+    {n:'Cadena 428H · 120 Eslabones',usd:'22,50',bs:'819,45',badge:'Disponible',bc:'',img:'img/productos/transmision/cadena-428h-120.jpg'},
+    {n:'Piñón Conducido 14T',usd:'12,00',bs:'437,04',badge:'Disponible',bc:'',img:'img/productos/transmision/pinon-conducido-14t.jpg'},
+    {n:'Corona Trasera 38T',usd:'18,00',bs:'655,56',badge:'Disponible',bc:'',img:'img/productos/transmision/corona-38t.jpg'},
+    {n:'Kit Arrastre Completo',usd:'52,00',bs:'1.893,84',badge:'Popular',bc:'gold',img:'img/productos/transmision/kit-arrastre-completo.jpg'},
+    {n:'Embrague Completo 150cc',usd:'45,00',bs:'1.638,90',badge:'Disponible',bc:'',img:'img/productos/transmision/embrague-completo.jpg'},
+    {n:'Disco de Embrague',usd:'18,50',bs:'673,77',badge:'Disponible',bc:'',img:'img/productos/transmision/disco-embrague.jpg'},
+    {n:'Resortes Embrague (kit 6)',usd:'12,00',bs:'437,04',badge:'Disponible',bc:'',img:'img/productos/transmision/resortes-embrague.jpg'},
+    {n:'Palanca de Cambios Aluminio',usd:'14,00',bs:'509,88',badge:'Nuevo',bc:'dark',img:'img/productos/transmision/palanca-cambios.jpg'},
+    {n:'Cable de Embrague',usd:'8,50',bs:'309,57',badge:'Disponible',bc:'',img:'img/productos/transmision/cable-embrague.jpg'},
+    {n:'Caja de Velocidades 5V Completa',usd:'185,00',bs:'6.737,70',badge:'Disponible',bc:'',img:'img/productos/transmision/caja-velocidades-5v.jpg'},
+  ]},
+];
+
+/* Reveal observer */
+const revObs=new IntersectionObserver(ents=>{
+  ents.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revObs.unobserve(e.target)}});
+},{threshold:.08});
+
+/* RENDER */
+const wrap=document.getElementById('sections-wrap');
+CATS.forEach(cat=>{
+  const sec=document.createElement('section');
+  sec.className='prod-section';sec.dataset.catKey=cat.key;
+  sec.innerHTML=`
+  <div class="cat-head-row reveal">
+    <div class="cat-title">
+      <div class="cat-icon">${cat.icon}</div>
+      ${cat.label} <span>·</span>
+    </div>
+    <span class="cat-n">${cat.count} referencias</span>
+  </div>
+  <div class="prod-grid reveal-stagger" id="grid-${cat.key}"></div>`;
+  wrap.appendChild(sec);
+  const grid=sec.querySelector(`#grid-${cat.key}`);
+  cat.prods.forEach((p,pi)=>{
+    const prodKey = cat.key + '-' + pi;
+    const art=document.createElement('article');art.className='prod';art.dataset.name=p.n.toLowerCase();
+    art.innerHTML=`
+    <div class="prod-img">
+      <img src="${p.img}" alt="${p.n}" loading="lazy" onerror="this.style.display='none'"/>
+      <span class="ph">${cat.label}</span>
+      <span class="badge ${p.bc}">${p.badge}</span>
+    </div>
+    <div class="prod-body">
+      <span class="prod-cat">${cat.label}</span>
+      <h3 class="prod-name">${p.n}</h3>
+      <div class="prod-price-row">
+        <div class="prod-price">
+          <span class="usd">$ ${p.usd}</span>
+          <span class="bs">Bs ${p.bs}</span>
+        </div>
+        <button class="add" id="add-${prodKey}" aria-label="Ver ${p.n}">
+          <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>`;
+    // Wire add button to cart modal
+    art.querySelector('.add').addEventListener('click', function(e) {
+      e.stopPropagation();
+      window.CartOpenModal({
+        key: prodKey,
+        name: p.n,
+        size: cat.label,
+        usdStr: p.usd,
+        bsStr: p.bs,
+        imgSrc: p.img,
+        category: cat.label,
+        desc: p.n + ' — ' + cat.label + '. Repuesto de calidad para motocicletas.',
+        waCb: () => {
+          const txt = encodeURIComponent('Hola MotoGonpaz, quisiera cotizar: ' + p.n);
+          window.open('https://api.whatsapp.com/send?phone=584246801808&text=' + txt, '_blank');
+        }
+      });
+    });
+    // Also open on card image click
+    art.querySelector('.prod-img').addEventListener('click', function() {
+      art.querySelector('.add').click();
+    });
+    grid.appendChild(art);
+    revObs.observe(art);
+  });
+});
+
+document.querySelectorAll('.reveal,.reveal-stagger').forEach(el=>revObs.observe(el));
+
+/* FILTER CHIPS */
+document.querySelectorAll('.chip[data-cat]').forEach(chip=>{
+  chip.addEventListener('click',()=>{
+    document.querySelectorAll('.chip[data-cat]').forEach(c=>c.classList.remove('on'));
+    chip.classList.add('on');
+    const key=chip.dataset.cat;
+    let total=0;
+    document.querySelectorAll('.prod-section').forEach(sec=>{
+      const show=key==='all'||sec.dataset.catKey===key;
+      sec.style.display=show?'':'none';
+      if(show)total+=10;
+    });
+    document.getElementById('prod-count').textContent=total+' productos';
+  });
+});
+
+/* SEARCH */
+document.getElementById('prod-search').addEventListener('input',function(){
+  const q=this.value.toLowerCase().trim();
+  document.querySelectorAll('.prod').forEach(p=>{
+    const name=(p.dataset.name||'');
+    p.style.display=!q||name.includes(q)?'':'none';
+  });
+});
+
+/* WhatsApp cotizar */
+document.getElementById('wa-btn').addEventListener('click',e=>{
+  e.preventDefault();
+  const txt=encodeURIComponent('Hola MotoGonpaz, quisiera cotizar repuestos:');
+  window.open('https://api.whatsapp.com/send?phone=584246801808&text='+txt,'_blank');
+});
+
+/* FETCH BCV RATE */
+fetch('https://ve.dolarapi.com/v1/dolares/oficial')
+  .then(r => r.json())
+  .then(data => {
+    const rate = data.promedio;
+    if(!rate) return;
+    // Pass to global cart
+    if (window.CartSetBCV) window.CartSetBCV(rate);
+    window._bcvRate = rate;
+    document.querySelectorAll('.usd').forEach(usdEl => {
+      const match = usdEl.textContent.match(/[\d,.]+/);
+      if(match) {
+        const usdVal = parseFloat(match[0].replace(',', '.'));
+        const bsEl = usdEl.parentElement.querySelector('.bs');
+        if(bsEl) {
+          bsEl.textContent = 'Bs ' + (usdVal * rate).toLocaleString('es-VE', {minimumFractionDigits:2, maximumFractionDigits:2});
+        }
+      }
+    });
+  })
+  .catch(err => console.error('Error fetching BCV rate:', err));
+
+/* CartOnChange — refresh add button states */
+window.CartOnChange = function() {
+  document.querySelectorAll('.add[id^="add-"]').forEach(btn => {
+    const key = btn.id.replace('add-', '');
+    const inCart = window.CartHas && window.CartHas(key);
+    btn.style.background = inCart ? '#1a2a1a' : '';
+  });
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,2596 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Bebidas — MotoGonpaz</title>
+    <link rel="icon" type="image/png" href="LOGO2.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --red: #ff2b2b;
+        --red-dark: #cc1f1f;
+        --red-dim: #3a0d0d;
+        --black: #0c0808;
+        --ink: #130a0a;
+        --char: #1c0f0f;
+        --line: #2a1414;
+        --mute: #9a7a7a;
+        --white: #fff;
+        --gold: #ffc83d;
+        --maxw: 1280px;
+        --pad: clamp(20px, 4vw, 64px);
+        --h2: clamp(32px, 4.6vw, 64px);
+        --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+        --t-fast: 0.18s;
+        --t: 0.32s;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family:
+          "Inter",
+          -apple-system,
+          sans-serif;
+        font-size: 16px;
+        background: var(--black);
+        color: var(--white);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #130a0a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--red);
+        border-radius: 8px;
+      }
+      ::selection {
+        background: var(--red);
+        color: #fff;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .eyebrow {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 13px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--mute);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 24px;
+        height: 1px;
+        background: var(--red);
+      }
+
+      /* LOADER */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: var(--black);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 24px;
+        transition:
+          opacity 0.5s,
+          visibility 0.5s;
+      }
+      #loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      #loader .logo-mark {
+        animation: spin 2s linear infinite;
+        display: block;
+      }
+      #loader .brand {
+        font:
+          900 28px/1 "Barlow Condensed",
+          sans-serif;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      #loader .brand span {
+        color: var(--red);
+      }
+      .bar-track {
+        width: 240px;
+        height: 3px;
+        background: #1c0f0f;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        background: var(--red);
+        width: 0;
+        animation: fill 1.4s ease forwards;
+      }
+      .load-pct {
+        font:
+          500 11px/1 "JetBrains Mono",
+          monospace;
+        color: var(--mute);
+        letter-spacing: 0.2em;
+      }
+      @keyframes fill {
+        to {
+          width: 100%;
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* NAV */
+      .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 26px var(--pad);
+        transition:
+          background var(--t) var(--ease),
+          border-color var(--t);
+        border-bottom: 1px solid transparent;
+      }
+      .nav.scrolled {
+        background: rgba(12, 8, 8, 0.92);
+        backdrop-filter: blur(14px) saturate(140%);
+        border-bottom-color: rgba(255, 43, 43, 0.15);
+      }
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .brand-lockup .wordmark {
+        font:
+          900 30px/1 "Barlow Condensed",
+          sans-serif;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: #fff;
+      }
+      .brand-lockup .wordmark .ac {
+        color: var(--red);
+      }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 36px;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .nav-links a {
+        font:
+          500 13px/1 "Inter",
+          sans-serif;
+        letter-spacing: 0.04em;
+        color: #c8a0a0;
+        position: relative;
+        padding: 6px 0;
+        text-transform: uppercase;
+        transition: color var(--t-fast);
+      }
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        height: 2px;
+        background: var(--red);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.25s var(--ease);
+      }
+      .nav-links a:hover,
+      .nav-links a.active {
+        color: #fff;
+      }
+      .nav-links a:hover::after,
+      .nav-links a.active::after {
+        transform: scaleX(1);
+      }
+      .nav-cta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 22px;
+        border-radius: 0;
+        font:
+          600 12px/1 "Inter",
+          sans-serif;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        position: relative;
+        overflow: hidden;
+        transition:
+          background var(--t-fast),
+          color var(--t-fast);
+        border: 1px solid transparent;
+        cursor: pointer;
+        clip-path: polygon(
+          8px 0,
+          100% 0,
+          100% calc(100% - 8px),
+          calc(100% - 8px) 100%,
+          0 100%,
+          0 8px
+        );
+      }
+      .btn-red {
+        background: var(--red);
+        color: #fff;
+      }
+      .btn-red:hover {
+        background: #fff;
+        color: var(--black);
+      }
+      .btn-ghost {
+        border-color: rgba(255, 255, 255, 0.4);
+        color: #fff;
+      }
+      .btn-ghost:hover {
+        background: #fff;
+        color: var(--black);
+      }
+      .btn-sm {
+        padding: 13px 20px;
+        font-size: 12px;
+      }
+      .btn svg {
+        width: 14px;
+        height: 14px;
+      }
+      .ripple {
+        position: absolute;
+        border-radius: 50%;
+        transform: scale(0);
+        background: rgba(0, 0, 0, 0.22);
+        animation: ripple 0.6s linear;
+        pointer-events: none;
+      }
+      @keyframes ripple {
+        to {
+          transform: scale(4);
+          opacity: 0;
+        }
+      }
+      .burger {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        padding: 8px;
+        border: 1px solid #2a1414;
+      }
+      .burger span {
+        width: 22px;
+        height: 2px;
+        background: #fff;
+        transition:
+          transform 0.3s var(--ease),
+          opacity 0.3s;
+      }
+      .burger.open span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+      }
+      .burger.open span:nth-child(2) {
+        opacity: 0;
+      }
+      .burger.open span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+      }
+      .mobile-menu {
+        position: fixed;
+        inset: 0;
+        background: var(--black);
+        z-index: 99;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.4s,
+          visibility 0.4s;
+      }
+      .mobile-menu.open {
+        opacity: 1;
+        visibility: visible;
+      }
+      .mobile-menu a {
+        font:
+          800 36px/1 "Barlow Condensed",
+          sans-serif;
+        text-transform: uppercase;
+        color: #fff;
+        letter-spacing: 0.02em;
+      }
+      .mobile-menu a:hover {
+        color: var(--red);
+      }
+      @media (max-width: 900px) {
+        .nav-links,
+        .nav-cta .btn {
+          display: none;
+        }
+        .burger {
+          display: flex;
+        }
+      }
+
+      /* REVEAL ANIMATIONS */
+      .reveal {
+        opacity: 0;
+        transform: translateY(40px);
+        transition:
+          opacity 0.75s var(--ease),
+          transform 0.75s var(--ease);
+      }
+      .reveal.in {
+        opacity: 1;
+        transform: none;
+      }
+      .reveal-left {
+        opacity: 0;
+        transform: translateX(-50px);
+        transition:
+          opacity 0.75s var(--ease),
+          transform 0.75s var(--ease);
+      }
+      .reveal-left.in {
+        opacity: 1;
+        transform: none;
+      }
+      .reveal-right {
+        opacity: 0;
+        transform: translateX(50px);
+        transition:
+          opacity 0.75s var(--ease),
+          transform 0.75s var(--ease);
+      }
+      .reveal-right.in {
+        opacity: 1;
+        transform: none;
+      }
+      .reveal-scale {
+        opacity: 0;
+        transform: scale(0.88);
+        transition:
+          opacity 0.7s var(--ease),
+          transform 0.7s var(--ease);
+      }
+      .reveal-scale.in {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .reveal-stagger > * {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.55s var(--ease),
+          transform 0.55s var(--ease);
+      }
+      .reveal-stagger.in > * {
+        opacity: 1;
+        transform: none;
+      }
+      .reveal-stagger.in > *:nth-child(1) {
+        transition-delay: 0.03s;
+      }
+      .reveal-stagger.in > *:nth-child(2) {
+        transition-delay: 0.08s;
+      }
+      .reveal-stagger.in > *:nth-child(3) {
+        transition-delay: 0.13s;
+      }
+      .reveal-stagger.in > *:nth-child(4) {
+        transition-delay: 0.18s;
+      }
+      .reveal-stagger.in > *:nth-child(5) {
+        transition-delay: 0.23s;
+      }
+      .reveal-stagger.in > *:nth-child(6) {
+        transition-delay: 0.28s;
+      }
+      .reveal-stagger.in > *:nth-child(7) {
+        transition-delay: 0.33s;
+      }
+      .reveal-stagger.in > *:nth-child(8) {
+        transition-delay: 0.38s;
+      }
+      .reveal-stagger.in > *:nth-child(9) {
+        transition-delay: 0.43s;
+      }
+      .reveal-stagger.in > *:nth-child(10) {
+        transition-delay: 0.48s;
+      }
+
+      /* HERO */
+      .hero {
+        position: relative;
+        min-height: 92vh;
+        display: flex;
+        align-items: center;
+        padding: 140px var(--pad) 80px;
+        background: var(--black);
+        overflow: hidden;
+        isolation: isolate;
+      }
+      .hero-bg {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        background:
+          radial-gradient(
+            ellipse 65% 55% at 65% 35%,
+            rgba(255, 43, 43, 0.14) 0%,
+            transparent 65%
+          ),
+          radial-gradient(
+            ellipse 35% 45% at 20% 80%,
+            rgba(204, 31, 31, 0.08) 0%,
+            transparent 60%
+          ),
+          var(--black);
+        animation: heroBgPulse 5s ease-in-out infinite;
+      }
+      @keyframes heroBgPulse {
+        0%,
+        100% {
+          opacity: 0.85;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      /* diagonal grid lines */
+      .hero::before {
+        content: "";
+        position: absolute;
+        left: -20%;
+        right: -20%;
+        height: 200%;
+        top: -50%;
+        background: linear-gradient(
+          transparent 0,
+          transparent calc(50% - 1px),
+          rgba(255, 43, 43, 0.055) 50%,
+          transparent calc(50% + 1px),
+          transparent 100%
+        );
+        background-size: 100% 88px;
+        transform: rotate(-12deg);
+        animation: slide 14s linear infinite;
+        z-index: 0;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        left: -20%;
+        right: -20%;
+        height: 200%;
+        top: -50%;
+        background: linear-gradient(
+          transparent 0,
+          transparent calc(50% - 1px),
+          rgba(255, 255, 255, 0.025) 50%,
+          transparent calc(50% + 1px),
+          transparent 100%
+        );
+        background-size: 100% 128px;
+        transform: rotate(-12deg);
+        animation: slide 22s linear infinite reverse;
+        z-index: 0;
+      }
+      @keyframes slide {
+        from {
+          background-position-y: 0;
+        }
+        to {
+          background-position-y: 400px;
+        }
+      }
+
+      /* BUBBLES — red tinted */
+      .bubbles {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .bubble {
+        position: absolute;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 30%,
+          rgba(255, 100, 80, 0.35),
+          rgba(255, 43, 43, 0.1)
+        );
+        border: 1px solid rgba(255, 43, 43, 0.25);
+        animation: bubbleRise linear infinite;
+      }
+      @keyframes bubbleRise {
+        0% {
+          transform: translateY(0) translateX(0) scale(1);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.9;
+        }
+        85% {
+          opacity: 0.5;
+        }
+        100% {
+          transform: translateY(-100vh) translateX(var(--bx, 20px)) scale(0.8);
+          opacity: 0;
+        }
+      }
+
+      /* HERO PARTICLES — small sparks */
+      .particles {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .particle {
+        position: absolute;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.45);
+        animation: particleRise linear infinite;
+      }
+      .particle.red {
+        background: var(--red);
+        box-shadow: 0 0 8px var(--red);
+      }
+      @keyframes particleRise {
+        0% {
+          transform: translate(0, 0);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--mx, 40px), -100vh);
+          opacity: 0;
+        }
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: var(--maxw);
+        margin: 0 auto;
+        width: 100%;
+      }
+      .hero-title {
+        font:
+          900 clamp(72px, 12vw, 168px)/0.84 "Barlow Condensed",
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: -0.015em;
+        margin: 18px 0 0;
+      }
+      .hero-title .line {
+        display: block;
+        overflow: hidden;
+      }
+      .hero-title .word {
+        display: inline-block;
+        transform: translateY(110%);
+        animation: rise 0.9s var(--ease) forwards;
+      }
+      .hero-title .line:nth-child(1) .word {
+        animation-delay: 0.1s;
+      }
+      .hero-title .line:nth-child(2) .word {
+        animation-delay: 0.28s;
+      }
+      @keyframes rise {
+        to {
+          transform: translateY(0);
+        }
+      }
+      .outline-red {
+        color: transparent;
+        -webkit-text-stroke: 2px var(--red);
+      }
+      .hero-sub {
+        font-size: clamp(15px, 1.5vw, 18px);
+        line-height: 1.55;
+        color: #9a7a7a;
+        max-width: 480px;
+        margin: 0;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 0.8s 0.55s var(--ease) forwards;
+      }
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .hero-ctas {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeUp 0.8s 0.7s var(--ease) forwards;
+      }
+      /* live badge */
+      .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 16px;
+        border: 1px solid rgba(255, 43, 43, 0.3);
+        background: rgba(255, 43, 43, 0.08);
+        border-radius: 999px;
+        opacity: 0;
+        animation: fadeUp 0.6s 0.15s var(--ease) forwards;
+      }
+      .live-dot {
+        width: 8px;
+        height: 8px;
+        background: var(--red);
+        border-radius: 50%;
+        box-shadow: 0 0 10px var(--red);
+        animation: pulse 1.6s ease-out infinite;
+      }
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(255, 43, 43, 0.7);
+        }
+        100% {
+          box-shadow: 0 0 0 14px rgba(255, 43, 43, 0);
+        }
+      }
+      .live-badge span {
+        font:
+          600 11px/1 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--red);
+      }
+      /* hero BG word */
+      .hero-bg-word {
+        position: absolute;
+        right: -10px;
+        bottom: -30px;
+        z-index: 1;
+        font:
+          900 clamp(160px, 26vw, 380px)/0.78 "Barlow Condensed",
+          sans-serif;
+        text-transform: uppercase;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(255, 43, 43, 0.07);
+        pointer-events: none;
+        user-select: none;
+      }
+      /* corner ticks */
+      .corner-ticks {
+        position: absolute;
+        inset: 18px;
+        pointer-events: none;
+        z-index: 2;
+      }
+      .tk {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border: 1px solid rgba(255, 43, 43, 0.25);
+      }
+      .tk.tl {
+        top: 0;
+        left: 0;
+        border-right: 0;
+        border-bottom: 0;
+      }
+      .tk.tr {
+        top: 0;
+        right: 0;
+        border-left: 0;
+        border-bottom: 0;
+      }
+      .tk.bl {
+        bottom: 0;
+        left: 0;
+        border-right: 0;
+        border-top: 0;
+      }
+      .tk.br {
+        bottom: 0;
+        right: 0;
+        border-left: 0;
+        border-top: 0;
+      }
+
+      /* COUNTER STRIP */
+      .counter-strip {
+        background: var(--red);
+        padding: 48px var(--pad);
+      }
+      .counter-grid {
+        max-width: var(--maxw);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+      }
+      .counter-item {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding-left: 20px;
+        position: relative;
+      }
+      .counter-item::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 6px;
+        bottom: 6px;
+        width: 2px;
+        background: rgba(255, 255, 255, 0.4);
+      }
+      .counter-item .num {
+        font:
+          900 clamp(44px, 6vw, 80px)/0.95 "Barlow Condensed",
+          sans-serif;
+        color: #fff;
+        letter-spacing: -0.01em;
+      }
+      .counter-item .lbl {
+        font:
+          500 11px/1.3 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.8);
+      }
+      @media (max-width: 680px) {
+        .counter-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* DIAGONAL SEPARATOR */
+      .sep-down {
+        position: relative;
+        height: 80px;
+        margin-top: -80px;
+        z-index: 5;
+        pointer-events: none;
+        background: var(--red);
+        clip-path: polygon(0 100%, 100% 0, 100% 100%, 0 100%);
+      }
+      .sep-up {
+        position: relative;
+        height: 80px;
+        margin-bottom: -80px;
+        z-index: 5;
+        pointer-events: none;
+        background: var(--ink);
+        clip-path: polygon(0 0, 100% 0, 100% 0, 0 80px);
+      }
+
+      /* INFO STRIP */
+      .info-strip {
+        background: var(--ink);
+        border-top: 1px solid #2a1414;
+        border-bottom: 1px solid #2a1414;
+        padding: 28px var(--pad);
+      }
+      .info-strip-inner {
+        max-width: var(--maxw);
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .info-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .info-item svg {
+        color: var(--red);
+        flex-shrink: 0;
+      }
+      .info-item .info-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .info-item strong {
+        font:
+          700 13px/1 "Barlow Condensed",
+          sans-serif;
+        text-transform: uppercase;
+        color: #fff;
+        letter-spacing: 0.04em;
+      }
+      .info-item span {
+        font:
+          500 11px/1 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--mute);
+      }
+
+      /* FILTER */
+      .filter-bar {
+        position: sticky;
+        top: 78px;
+        z-index: 50;
+        background: rgba(12, 8, 8, 0.96);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid #2a1414;
+        padding: 14px var(--pad);
+      }
+      .filter-inner {
+        max-width: var(--maxw);
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .chip {
+        font:
+          600 11px/1 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        padding: 9px 16px;
+        border: 1px solid #2a1414;
+        color: var(--mute);
+        background: transparent;
+        cursor: pointer;
+        border-radius: 999px;
+        transition:
+          background var(--t-fast),
+          color var(--t-fast),
+          border-color var(--t-fast);
+      }
+      .chip:hover {
+        border-color: var(--red);
+        color: var(--red);
+      }
+      .chip.on {
+        background: var(--red);
+        border-color: var(--red);
+        color: #fff;
+      }
+      .filter-count {
+        font:
+          500 11px/1 "JetBrains Mono",
+          monospace;
+        color: var(--mute);
+        letter-spacing: 0.14em;
+        margin-left: auto;
+      }
+
+      /* DRINKS GRID */
+      .drinks-section {
+        padding: 72px var(--pad) 80px;
+        max-width: var(--maxw);
+        margin: 0 auto;
+      }
+      .drinks-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 20px;
+      }
+      @media (max-width: 1100px) {
+        .drinks-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      @media (max-width: 820px) {
+        .drinks-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (max-width: 520px) {
+        .drinks-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* DRINK CARD */
+      .bev-card {
+        background: linear-gradient(160deg, var(--char) 0%, var(--ink) 100%);
+        border: 1px solid #2a1414;
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        position: relative;
+        cursor: pointer;
+        transition:
+          transform 0.35s var(--ease),
+          box-shadow 0.35s var(--ease),
+          border-color 0.35s;
+        transform-style: preserve-3d;
+      }
+      .bev-card:hover {
+        transform: translateY(-7px) rotateX(3deg);
+        box-shadow: 0 22px 48px -16px rgba(255, 43, 43, 0.28);
+        border-color: rgba(255, 43, 43, 0.4);
+      }
+      .bev-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--red), #ff6b35);
+        opacity: 0.55;
+        border-radius: 14px 14px 0 0;
+        transition: opacity 0.3s;
+      }
+      .bev-card:hover::before {
+        opacity: 1;
+      }
+      .bev-img {
+        aspect-ratio: 1/1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        padding: 24px;
+        background: #fff;
+      }
+      .bev-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: none;
+        transition: transform 0.4s var(--ease);
+      }
+      .bev-card:hover .bev-img img {
+        transform: scale(1.08) translateY(-5px);
+      }
+      .bev-img .ph-lbl {
+        font:
+          500 9px/1 "JetBrains Mono",
+          monospace;
+        color: #3a1a1a;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        position: absolute;
+        bottom: 8px;
+        left: 0;
+        right: 0;
+        text-align: center;
+      }
+      .size-badge {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        font:
+          700 9px/1 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 4px 8px;
+        background: rgba(255, 43, 43, 0.15);
+        border: 1px solid rgba(255, 43, 43, 0.35);
+        border-radius: 999px;
+        color: var(--red);
+      }
+      .badge-top {
+        background: rgba(255, 200, 60, 0.15);
+        border-color: rgba(255, 200, 60, 0.4);
+        color: var(--gold);
+      }
+      .bev-body {
+        padding: 16px 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .bev-cat {
+        font:
+          500 9px/1 "JetBrains Mono",
+          monospace;
+        color: var(--mute);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      .bev-name {
+        font:
+          800 18px/1.1 "Barlow Condensed",
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.005em;
+        color: #fff;
+      }
+      .bev-desc {
+        font-size: 12px;
+        color: var(--mute);
+        line-height: 1.5;
+        margin: 0;
+      }
+      .bev-price-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px solid #2a1414;
+      }
+      .bev-price .usd {
+        font:
+          800 20px/1 "Barlow Condensed",
+          sans-serif;
+        color: var(--red);
+      }
+      .bev-price .bs {
+        font:
+          500 10px/1 "JetBrains Mono",
+          monospace;
+        color: var(--mute);
+        letter-spacing: 0.06em;
+        display: block;
+        margin-top: 2px;
+      }
+      .bev-add {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--red);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.25s,
+          transform 0.25s;
+        flex-shrink: 0;
+        border: 2px solid transparent;
+      }
+      .bev-add:hover {
+        background: #fff;
+        color: var(--red);
+        transform: rotate(90deg) scale(1.1);
+      }
+      .bev-add.in-cart {
+        background: #fff;
+        color: var(--red);
+        border-color: var(--red);
+      }
+      .bev-img-click { cursor: zoom-in; }
+
+      /* ── Local prod-modal styles removed — handled by cart.js global CSS ── */
+
+
+
+      /* MARQUEE */
+      .marquee {
+        background: #0d0808;
+        border-top: 1px solid #2a1414;
+        border-bottom: 1px solid #2a1414;
+        padding: 32px 0;
+        overflow: hidden;
+        position: relative;
+      }
+      .marquee::before,
+      .marquee::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 100px;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .marquee::before {
+        left: 0;
+        background: linear-gradient(90deg, #0d0808, transparent);
+      }
+      .marquee::after {
+        right: 0;
+        background: linear-gradient(-90deg, #0d0808, transparent);
+      }
+      .marq-track {
+        display: flex;
+        gap: 60px;
+        animation: marq 28s linear infinite;
+        width: max-content;
+      }
+      .marq-item {
+        font:
+          900 34px/1 "Barlow Condensed",
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: #3a1a1a;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+        transition: color 0.25s;
+        cursor: default;
+      }
+      .marq-item:hover {
+        color: var(--red);
+      }
+      .marq-dot {
+        width: 7px;
+        height: 7px;
+        background: var(--red);
+        border-radius: 50%;
+        opacity: 0.5;
+      }
+      @keyframes marq {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* OFFERS SECTION */
+      .offers-section {
+        padding: 80px var(--pad) 100px;
+        position: relative;
+        overflow: hidden;
+        background: var(--ink);
+      }
+      .offers-section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 80% 60% at 50% 50%,
+          rgba(255, 43, 43, 0.07),
+          transparent 65%
+        );
+        pointer-events: none;
+      }
+      .offers-head {
+        max-width: var(--maxw);
+        margin: 0 auto 52px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .offers-head h2 {
+        font:
+          900 clamp(40px, 6vw, 88px)/0.88 "Barlow Condensed",
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: -0.01em;
+        margin: 14px 0 0;
+        color: #fff;
+      }
+      .offers-head h2 span {
+        color: var(--red);
+      }
+      .offers-head p {
+        color: var(--mute);
+        max-width: 380px;
+        font-size: 15px;
+        line-height: 1.55;
+        margin: 12px 0 0;
+      }
+      .urgency {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font:
+          600 11px/1 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--gold);
+        border: 1px solid rgba(255, 200, 60, 0.3);
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(255, 200, 60, 0.07);
+      }
+      .urgency-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--gold);
+        border-radius: 50%;
+        animation: pulse 1.4s ease-out infinite;
+      }
+
+      .offers-grid {
+        max-width: var(--maxw);
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+      @media (max-width: 820px) {
+        .offers-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .offer-card {
+        position: relative;
+        background: linear-gradient(
+          145deg,
+          #1c0a0a 0%,
+          #140808 50%,
+          #200d0d 100%
+        );
+        border: 1px solid #3a1414;
+        overflow: hidden;
+        transition:
+          transform 0.35s var(--ease),
+          box-shadow 0.35s var(--ease),
+          border-color 0.35s;
+        cursor: pointer;
+      }
+      .offer-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 28px 60px -20px rgba(255, 43, 43, 0.35);
+        border-color: rgba(255, 43, 43, 0.5);
+      }
+      /* animated glow edge */
+      .offer-card::before {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 43, 43, 0.4),
+          transparent 40%,
+          transparent 60%,
+          rgba(255, 43, 43, 0.2)
+        );
+        opacity: 0;
+        transition: opacity 0.35s;
+      }
+      .offer-card:hover::before {
+        opacity: 1;
+      }
+      .offer-badge {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .badge-oferta {
+        font:
+          900 13px/1 "Barlow Condensed",
+          sans-serif;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 6px 12px;
+        background: var(--red);
+        color: #fff;
+      }
+      .badge-save {
+        font:
+          700 10px/1 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        background: var(--gold);
+        color: #000;
+      }
+      .offer-img {
+        aspect-ratio: 4/3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+        background: #fff;
+      }
+      /* floating shimmer on image area */
+      .offer-img::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          transparent 20%,
+          rgba(255, 255, 255, 0.04) 50%,
+          transparent 80%
+        );
+        animation: shimmer 3s ease-in-out infinite;
+      }
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
+      .offer-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: none;
+        transition: transform 0.4s var(--ease);
+      }
+      .offer-card:hover .offer-img img {
+        transform: scale(1.06);
+      }
+      .offer-img .offer-count {
+        position: absolute;
+        bottom: 12px;
+        right: 14px;
+        font:
+          800 32px/1 "Barlow Condensed",
+          sans-serif;
+        color: rgba(255, 43, 43, 0.18);
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+      }
+      .offer-body {
+        padding: 22px 24px 26px;
+        border-top: 1px solid #2a1414;
+      }
+      .offer-name {
+        font:
+          900 clamp(22px, 2.5vw, 30px)/1 "Barlow Condensed",
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: -0.005em;
+        color: #fff;
+        margin: 0 0 6px;
+      }
+      .offer-detail {
+        font:
+          500 11px/1 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--mute);
+        margin: 0 0 18px;
+      }
+      .price-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+      }
+      .price-regular {
+        font:
+          500 16px/1 "Barlow Condensed",
+          sans-serif;
+        color: #4a2a2a;
+        text-decoration: line-through;
+        margin-bottom: 2px;
+      }
+      .price-offer {
+        font:
+          900 clamp(32px, 4vw, 48px)/1 "Barlow Condensed",
+          sans-serif;
+        color: var(--red);
+        letter-spacing: -0.01em;
+      }
+      .price-bs {
+        font:
+          500 11px/1 "JetBrains Mono",
+          monospace;
+        color: var(--mute);
+        letter-spacing: 0.06em;
+        margin-left: 2px;
+        align-self: flex-end;
+        margin-bottom: 4px;
+      }
+      .offer-cta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid #2a1414;
+        gap: 12px;
+      }
+      .offer-cta .btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .offer-timer {
+        font:
+          600 10px/1 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .offer-timer svg {
+        width: 12px;
+        height: 12px;
+        color: var(--gold);
+      }
+
+      /* FOOTER */
+      .footer {
+        background: #060303;
+        padding: 80px var(--pad) 30px;
+        color: #9a7a7a;
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 1fr 1fr;
+        gap: 50px;
+        max-width: var(--maxw);
+        margin: 0 auto;
+      }
+      .footer h5 {
+        font:
+          800 14px/1 "Barlow Condensed",
+          sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: #fff;
+        margin: 0 0 18px;
+      }
+      .footer ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .footer ul a {
+        color: #5a3a3a;
+        font-size: 14px;
+        transition: color 0.2s;
+      }
+      .footer ul a:hover {
+        color: var(--red);
+      }
+      .footer .desc {
+        color: #4a2a2a;
+        margin: 14px 0 22px;
+        line-height: 1.55;
+        font-size: 14px;
+        max-width: 320px;
+      }
+      .socials {
+        display: flex;
+        gap: 10px;
+      }
+      .socials a {
+        width: 38px;
+        height: 38px;
+        border: 1px solid #2a1414;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #6a4a4a;
+        transition:
+          background 0.2s,
+          color 0.2s,
+          border-color 0.2s;
+        border-radius: 8px;
+      }
+      .socials a:hover {
+        background: var(--red);
+        color: #fff;
+        border-color: var(--red);
+      }
+      .copy {
+        border-top: 1px solid #1c0a0a;
+        margin-top: 60px;
+        padding-top: 24px;
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+        color: #3a1a1a;
+        font:
+          500 11px/1 "JetBrains Mono",
+          monospace;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        max-width: var(--maxw);
+        margin-left: auto;
+        margin-right: auto;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 900px) {
+        .footer-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 36px;
+        }
+      }
+      @media (max-width: 520px) {
+        .footer-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+
+      /* ==================================================
+         MODAL & CART STYLES  (v2)
+         ================================================== */
+
+      /* ─── OVERLAYS ─── */
+      .modal-overlay,
+      .cart-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.72);
+        backdrop-filter: blur(10px) saturate(130%);
+        z-index: 1000;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.35s, visibility 0.35s;
+      }
+      .modal-overlay.open,
+      .cart-overlay.open { opacity: 1; visibility: visible; }
+
+      /* ─── PRODUCT MODAL ─── */
+      .prod-modal {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -46%) scale(0.94);
+        background: #111;
+        border: 1px solid rgba(255,255,255,0.07);
+        border-top: 3px solid var(--red);
+        border-radius: 20px;
+        width: 100%;
+        max-width: 960px;
+        z-index: 1001;
+        opacity: 0;
+        visibility: hidden;
+        transition: transform 0.38s var(--ease), opacity 0.35s, visibility 0.35s;
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        max-height: 92vh;
+        overflow: hidden;
+        box-shadow: 0 40px 100px rgba(0,0,0,0.75);
+      }
+      @media (max-width: 600px) {
+        .prod-modal { grid-template-columns: 1fr; width: 96%; }
+      }
+      .modal-overlay.open .prod-modal {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      /* image column */
+      .modal-img-col {
+        background: #fff;
+        border-radius: 20px 0 0 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 32px;
+        position: relative;
+        min-height: 380px;
+      }
+      @media (max-width: 600px) {
+        .modal-img-col { border-radius: 20px 20px 0 0; min-height: 260px; padding: 32px; }
+      }
+      .modal-img-col img {
+        width: 100%;
+        max-height: 340px;
+        object-fit: contain;
+        transition: transform 0.4s var(--ease);
+      }
+      .modal-img-col:hover img { transform: scale(1.04); }
+      .modal-top-badge {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        background: var(--gold);
+        color: #000;
+        font: 700 11px/1 "JetBrains Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 6px 12px;
+        border-radius: 999px;
+      }
+
+      /* info column */
+      .modal-info-col {
+        padding: 44px 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        overflow-y: auto;
+        max-height: 92vh;
+      }
+      @media (max-width: 700px) {
+        .modal-info-col { padding: 28px 24px; }
+      }
+      .modal-eyebrow {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--red);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+      }
+      .modal-eyebrow::before {
+        content: "";
+        width: 18px; height: 1px;
+        background: var(--red);
+        flex-shrink: 0;
+      }
+      .modal-title {
+        margin: 0;
+        font: 900 clamp(28px,3.5vw,42px)/1.08 "Barlow Condensed", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+      .modal-size-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(255,43,43,0.1);
+        border: 1px solid rgba(255,43,43,0.25);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font: 600 12px/1 "JetBrains Mono", monospace;
+        color: var(--red);
+        align-self: flex-start;
+      }
+      .modal-desc-text {
+        font-size: 14px;
+        line-height: 1.6;
+        color: #a07070;
+        margin: 0;
+      }
+      .modal-price-block {
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        padding: 16px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .modal-price-usd {
+        font: 800 32px/1 "Barlow Condensed", sans-serif;
+        color: var(--gold);
+        letter-spacing: 0.02em;
+      }
+      .modal-price-bs {
+        font: 500 14px/1 "Inter", sans-serif;
+        color: var(--mute);
+      }
+      .modal-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: auto;
+      }
+      .modal-actions .btn {
+        justify-content: center;
+        padding: 14px 20px;
+      }
+      .modal-close-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 34px;
+        height: 34px;
+        background: rgba(0,0,0,0.55);
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        line-height: 1;
+        z-index: 3;
+        cursor: pointer;
+        border: none;
+        backdrop-filter: blur(4px);
+        transition: background 0.2s;
+      }
+      .modal-close-btn:hover { background: var(--red); }
+
+      /* ─── COMBO / OFFER MODAL ─── */
+      #combo-modal-overlay .prod-modal {
+        grid-template-columns: 1fr 1fr;
+      }
+      @media (max-width: 600px) {
+        #combo-modal-overlay .prod-modal { grid-template-columns: 1fr; }
+      }
+
+      /* ─── COMBO PRICE BLOCK ─── */
+      .combo-price-block {
+        position: relative;
+        background: linear-gradient(135deg, #1a0a0a 0%, #0f0f0f 50%, #160a0a 100%);
+        border: 1px solid rgba(255,43,43,0.22);
+        border-radius: 14px;
+        padding: 22px 22px 18px;
+        overflow: hidden;
+      }
+      .combo-price-block::before {
+        content: "";
+        position: absolute; inset: 0;
+        background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,43,43,0.12) 0%, transparent 65%);
+        pointer-events: none;
+      }
+      .combo-price-block::after {
+        content: "";
+        position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+        animation: comboPriceShimmer 3.2s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @keyframes comboPriceShimmer {
+        0%  { left: -100%; }
+        100%{ left: 200%; }
+      }
+      .combo-price-was-row {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .combo-price-was-label {
+        font: 600 9px/1 "JetBrains Mono",monospace;
+        letter-spacing: .2em; text-transform: uppercase; color: #fff;
+      }
+      .combo-price-was {
+        font: 500 14px/1 "Barlow Condensed",sans-serif;
+        color: #aaa;
+        text-decoration: line-through;
+      }
+      .combo-price-offer-row {
+        display: flex; align-items: baseline; gap: 6px; margin-bottom: 14px;
+      }
+      .combo-price-symbol {
+        font: 700 22px/1 "Barlow Condensed",sans-serif;
+        color: var(--red);
+      }
+      .combo-price-amount {
+        font: 900 clamp(40px,5.5vw,60px)/1 "Barlow Condensed",sans-serif;
+        color: #fff;
+        letter-spacing: -.01em;
+        text-shadow: 0 0 40px rgba(255,43,43,0.35), 0 2px 4px rgba(0,0,0,0.8);
+      }
+      .combo-price-badge {
+        display: inline-flex; align-items: center;
+        background: rgba(255,43,43,0.15);
+        border: 1px solid rgba(255,43,43,0.3);
+        border-radius: 999px;
+        padding: 4px 10px;
+        font: 700 10px/1 "JetBrains Mono",monospace;
+        letter-spacing: .14em; text-transform: uppercase;
+        color: var(--red); align-self: center;
+      }
+      .combo-price-sep {
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,200,60,0.25), transparent);
+        margin: 0 0 12px;
+      }
+      .combo-price-bs-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .combo-price-bs-label {
+        font: 600 9px/1 "JetBrains Mono",monospace;
+        letter-spacing: .2em; text-transform: uppercase; color: #fff;
+      }
+      .combo-price-bs-amount {
+        font: 700 18px/1 "Barlow Condensed",sans-serif;
+        color: var(--gold);
+        letter-spacing: .02em;
+        text-shadow: 0 0 20px rgba(255,200,60,0.4);
+      }
+      .combo-price-bs-note {
+        font: 500 9px/1 "JetBrains Mono",monospace;
+        letter-spacing: .14em; text-transform: uppercase;
+        color: #fff; text-align: right; margin-top: 4px;
+      }
+      .combo-price-save {
+        margin-top: 12px;
+        padding: 8px 12px;
+        background: rgba(77,187,122,0.1);
+        border: 1px solid rgba(77,187,122,0.25);
+        border-radius: 8px;
+        font: 700 12px/1 "JetBrains Mono",monospace;
+        letter-spacing: .12em; text-transform: uppercase;
+        color: #4dbb7a; text-align: center;
+      }
+
+    </style>
+  </head>
+  <body>
+<!-- ============ COMPONENTS ============ -->
+<site-header></site-header>
+
+    <main>
+      <!-- HERO -->
+      <section class="hero" id="hero">
+        <div class="corner-ticks" aria-hidden="true">
+          <span class="tk tl"></span><span class="tk tr"></span>
+          <span class="tk bl"></span><span class="tk br"></span>
+        </div>
+        <div class="hero-bg" aria-hidden="true"></div>
+        <div class="bubbles" id="bubbles" aria-hidden="true"></div>
+        <div class="particles" id="particles" aria-hidden="true"></div>
+        <div class="hero-bg-word" aria-hidden="true">BEBIDAS</div>
+        <div class="hero-content" data-parallax="0.16">
+          <div class="live-badge">
+            <span class="live-dot"></span>
+            <span>Bien frías · Disponibles ya</span>
+          </div>
+          <h1 class="hero-title" style="margin-top: 20px">
+            <span class="line"><span class="word">BEBIDAS</span></span>
+            <span class="line"
+              ><span class="word outline-red">FRÍAS</span></span
+            >
+          </h1>
+          <p class="hero-sub" style="margin-top: 20px">
+            El rincón de bebidas de MotoGonpaz. Refrescos, hidratantes, maltas y
+            más, para reponer fuerzas después de la ruta.
+          </p>
+          <div class="hero-ctas" style="margin-top: 28px">
+            <a class="btn btn-red" href="#bebidas-grid"
+              >Ver Bebidas
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M5 12h14M13 5l7 7-7 7"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </a>
+            <a class="btn btn-ghost" href="#ofertas">Ver Ofertas</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- COUNTER STRIP -->
+      <div class="counter-strip">
+        <div class="counter-grid">
+          <div class="counter-item reveal-scale">
+            <div class="num" data-count="20" data-suffix="+">0</div>
+            <div class="lbl">Referencias</div>
+          </div>
+          <div class="counter-item reveal-scale" style="transition-delay: 0.1s">
+            <div class="num" data-count="7" data-suffix="">0</div>
+            <div class="lbl">Categorías</div>
+          </div>
+          <div class="counter-item reveal-scale" style="transition-delay: 0.2s">
+            <div class="num" data-count="3" data-suffix=" combos">0</div>
+            <div class="lbl">Ofertas activas</div>
+          </div>
+          <div class="counter-item reveal-scale" style="transition-delay: 0.3s">
+            <div class="num" id="precio-desde-counter" data-count="36" data-suffix=" Bs">0</div>
+            <div class="lbl">Precio desde</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFO STRIP -->
+      <div class="info-strip">
+        <div class="info-strip-inner">
+          <div class="info-item reveal-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2a10 10 0 1 1 0 20A10 10 0 0 1 12 2z"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path
+                d="M12 6v6l4 2"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <div class="info-text">
+              <strong>Horario</strong><span>Lun–Sáb · 8:00 – 18:00</span>
+            </div>
+          </div>
+          <div class="info-item reveal-left" style="transition-delay: 0.1s">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <circle
+                cx="12"
+                cy="10"
+                r="3"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+            </svg>
+            <div class="info-text">
+              <strong>Local</strong><span>Calle 65b, La Victoria. Maracaibo</span>
+            </div>
+          </div>
+          <div class="info-item reveal-right" style="transition-delay: 0.1s">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect
+                x="2"
+                y="5"
+                width="20"
+                height="14"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+              <path d="M2 10h20" stroke="currentColor" stroke-width="2" />
+            </svg>
+            <div class="info-text">
+              <strong>Pagos</strong><span>Bs · USD · Zelle · Pago Móvil</span>
+            </div>
+          </div>
+          <div class="info-item reveal-right">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.3c1.4.8 3.1 1.3 4.8 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2z"
+              />
+            </svg>
+            <div class="info-text">
+              <strong>WhatsApp</strong><span>+58 424 680 1808</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar" id="bebidas-grid">
+        <div class="filter-inner">
+          <button class="chip on" data-cat="all">Todas</button>
+          <button class="chip" data-cat="malta">Maltas</button>
+          <button class="chip" data-cat="refresco">Refrescos</button>
+          <button class="chip" data-cat="hidratante">Hidratantes</button>
+          <button class="chip" data-cat="energizante">Energizantes</button>
+          <button class="chip" data-cat="natural">Naturales</button>
+          <span class="filter-count" id="bev-count">20 bebidas</span>
+        </div>
+      </div>
+
+      <!-- DRINKS GRID -->
+      <div class="drinks-section">
+        <div class="drinks-grid reveal-stagger" id="drinks-wrap"></div>
+      </div>
+
+      <!-- MARQUEE -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marq-track" id="marq-track"></div>
+      </div>
+
+      <!-- OFFERS SECTION -->
+      <section class="offers-section" id="ofertas">
+        <div class="offers-head">
+          <div class="reveal-left">
+            <div class="urgency">
+              <span class="urgency-dot"></span>Ofertas por tiempo limitado
+            </div>
+            <h2>COMBOS<br /><span>Y OFERTAS</span></h2>
+            <p>
+              Paquetes especiales al mejor precio. Ideal para el equipo del
+              taller o para llevar a casa.
+            </p>
+          </div>
+          <div class="reveal-right">
+            <a
+              class="btn btn-red"
+              href="#"
+              onclick="pedirOferta('Combo especial')"
+              >Pedir por WhatsApp
+              <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                width="14"
+                height="14"
+              >
+                <path
+                  d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.3c1.4.8 3.1 1.3 4.8 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2z"
+                />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="offers-grid">
+          <!-- OFFER 1 -->
+          <div class="offer-card reveal-scale" style="cursor:pointer" onclick="openComboModal({name:'Pack Coca-Cola 1.5L',detail:'6 unidades · Pack familiar',regular:'$ 16,80',offer:'$ 12,50',offerNum:12.50,save:'Ahorras $4,30',img:'img/bebidas/ofertas/PACK_COCA.jpg',wa:'Pack 6x Coca-Cola 1.5L por $12,50'})">
+            <div class="offer-badge">
+              <span class="badge-oferta">Oferta</span>
+              <span class="badge-save">Ahorras $4,30</span>
+            </div>
+            <div class="offer-img">
+              <img src="img/bebidas/ofertas/PACK_COCA.jpg" alt="Pack 6x Coca-Cola 1.5L" onerror="this.style.display='none'"/>
+              <span class="offer-count">×6</span>
+            </div>
+            <div class="offer-body">
+              <h3 class="offer-name">Pack Coca-Cola 1.5L</h3>
+              <p class="offer-detail">6 unidades · Pack familiar</p>
+              <div class="price-row">
+                <div>
+                  <div class="price-regular">$ 16,80</div>
+                  <div class="price-offer">$ 12,50</div>
+                </div>
+                <span class="price-bs combo-bs" data-usd="12.50">Bs —</span>
+              </div>
+              <div class="offer-cta">
+                <button class="btn btn-red btn-sm" onclick="event.stopPropagation();pedirOferta('Pack 6x Coca-Cola 1.5L por $12,50')">Pedir ahora</button>
+                <span class="offer-timer"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tiempo limitado</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- OFFER 2 -->
+          <div class="offer-card reveal-scale" style="cursor:pointer;transition-delay:0.12s" onclick="openComboModal({name:'Pack Gatorade 500ml',detail:'6 unidades · Surtido de sabores',regular:'$ 13,20',offer:'$ 10,00',offerNum:10.00,save:'Ahorras $3,20',img:'img/bebidas/ofertas/PACK_GATORADE.jpg',wa:'Pack 6x Gatorade 500ml por $10,00'})">
+            <div class="offer-badge">
+              <span class="badge-oferta">Oferta</span>
+              <span class="badge-save">Ahorras $3,20</span>
+            </div>
+            <div class="offer-img">
+              <img src="img/bebidas/ofertas/PACK_GATORADE.jpg" alt="Pack 6x Gatorade 500ml" onerror="this.style.display='none'"/>
+              <span class="offer-count">×6</span>
+            </div>
+            <div class="offer-body">
+              <h3 class="offer-name">Pack Gatorade 500ml</h3>
+              <p class="offer-detail">6 unidades · Surtido de sabores</p>
+              <div class="price-row">
+                <div>
+                  <div class="price-regular">$ 13,20</div>
+                  <div class="price-offer">$ 10,00</div>
+                </div>
+                <span class="price-bs combo-bs" data-usd="10.00">Bs —</span>
+              </div>
+              <div class="offer-cta">
+                <button class="btn btn-red btn-sm" onclick="event.stopPropagation();pedirOferta('Pack 6x Gatorade 500ml por $10,00')">Pedir ahora</button>
+                <span class="offer-timer"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tiempo limitado</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- OFFER 3 -->
+          <div class="offer-card reveal-scale" style="cursor:pointer;transition-delay:0.24s" onclick="openComboModal({name:'Pack Malta Polar 2L',detail:'3 unidades · La clásica venezolana',regular:'$ 9,00',offer:'$ 7,00',offerNum:7.00,save:'Ahorras $2,00',img:'img/bebidas/ofertas/PACK_MALTA.jpg',wa:'Pack 6x Malta Polar 300ml por $7,00'})">
+            <div class="offer-badge">
+              <span class="badge-oferta">Oferta</span>
+              <span class="badge-save">Ahorras $2,00</span>
+            </div>
+            <div class="offer-img">
+              <img src="img/bebidas/ofertas/PACK_MALTA.jpg" alt="Pack Malta Polar 2L" onerror="this.style.display='none'"/>
+              <span class="offer-count">×3</span>
+            </div>
+            <div class="offer-body">
+              <h3 class="offer-name">Pack Malta Polar 2L</h3>
+              <p class="offer-detail">3 unidades · La clásica venezolana</p>
+              <div class="price-row">
+                <div>
+                  <div class="price-regular">$ 9,00</div>
+                  <div class="price-offer">$ 7,00</div>
+                </div>
+                <span class="price-bs combo-bs" data-usd="7.00">Bs —</span>
+              </div>
+              <div class="offer-cta">
+                <button class="btn btn-red btn-sm" onclick="event.stopPropagation();pedirOferta('Pack 6x Malta Polar 300ml por $7,00')">Pedir ahora</button>
+                <span class="offer-timer"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Tiempo limitado</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ COMPONENTS ============ -->
+      <site-footer></site-footer>
+    </main>
+
+
+    <!-- COMBO MODAL -->
+    <div class="modal-overlay" id="combo-modal-overlay">
+      <div class="prod-modal">
+        <button class="modal-close-btn" id="combo-modal-close-btn" aria-label="Cerrar">×</button>
+        <div class="modal-img-col">
+          <span class="modal-top-badge">🔥 Oferta Combo</span>
+          <img id="combo-modal-img" src="" alt="" />
+        </div>
+        <div class="modal-info-col">
+          <div class="modal-eyebrow">Combo especial · Tiempo limitado</div>
+          <h2 class="modal-title" id="combo-modal-name"></h2>
+          <p id="combo-modal-detail" class="prod-modal-desc"></p>
+
+          <!-- ── PRICE BLOCK ── -->
+          <div class="combo-price-block">
+            <div class="combo-price-was-row">
+              <span class="combo-price-was-label">Precio regular</span>
+              <span class="combo-price-was" id="combo-modal-regular"></span>
+            </div>
+            <div class="combo-price-offer-row">
+              <span class="combo-price-symbol">$</span>
+              <span class="combo-price-amount" id="combo-modal-offer"></span>
+              <span class="combo-price-badge">USD</span>
+            </div>
+            <div class="combo-price-sep"></div>
+            <div class="combo-price-bs-row">
+              <span class="combo-price-bs-label">Equivalente BCV</span>
+              <div style="text-align:right">
+                <div class="combo-price-bs-amount" id="combo-modal-bs">Bs —</div>
+                <div class="combo-price-bs-note">Tasa BCV oficial</div>
+              </div>
+            </div>
+            <div class="combo-price-save" id="combo-modal-save"></div>
+          </div>
+
+          <div class="modal-actions" style="display:flex;gap:12px;margin-top:16px;">
+            <button id="combo-modal-add-btn" class="cart-modal-add-btn">
+              <svg viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+              Agregar al carrito
+            </button>
+            <button class="cart-modal-wa-btn" id="combo-modal-wa-btn">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.8.5 3.5 1.3 5L2 22l5.2-1.3c1.4.8 3.1 1.3 4.8 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2zm4.3 13.6c-.2.5-1 1-1.5 1-.4.1-.9.1-2.6-.6-2.2-1-3.6-3.2-3.7-3.4-.1-.2-1-1.3-1-2.5s.7-1.8 1-2.1c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .5.4.2.5.7 1.8.8 1.9.1.2.1.4 0 .6-.1.2-.2.3-.4.5-.2.2-.3.4-.2.7.5.8 1.2 1.5 1.9 2 .5.4 1.1.7 1.2.6.2-.2.8-.9 1-1.2.2-.3.4-.2.6-.1l2 .9c.2.1.4.2.4.4.2.4.2 1.7 0 2.2z"/></svg>
+              Pedir directo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="components.js"></script>
+    <script>
+      /* RIPPLE */
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest(".btn,.bev-add");
+        if (!btn) return;
+        const r = document.createElement("span");
+        r.className = "ripple";
+        const rc = btn.getBoundingClientRect(), sz = Math.max(rc.width, rc.height);
+        r.style.cssText = `width:${sz}px;height:${sz}px;left:${e.clientX-rc.left-sz/2}px;top:${e.clientY-rc.top-sz/2}px`;
+        btn.appendChild(r);
+        setTimeout(() => r.remove(), 650);
+      });
+
+      /* BUBBLES */
+      (function () {
+        const c = document.getElementById("bubbles");
+        for (let i = 0; i < 24; i++) {
+          const b = document.createElement("span");
+          b.className = "bubble";
+          const sz = 5 + Math.random() * 18, x = Math.random() * 100, bx = (Math.random() - 0.5) * 70;
+          b.style.cssText = `width:${sz}px;height:${sz}px;left:${x}%;bottom:-30px;animation-duration:${10+Math.random()*14}s;animation-delay:${Math.random()*-18}s;opacity:${0.2+Math.random()*0.5}`;
+          b.style.setProperty("--bx", bx + "px");
+          c.appendChild(b);
+        }
+      })();
+      /* PARTICLES */
+      (function () {
+        const c = document.getElementById("particles");
+        for (let i = 0; i < 20; i++) {
+          const p = document.createElement("span");
+          p.className = "particle" + (i % 5 === 0 ? " red" : "");
+          const x = Math.random() * 100, mx = (Math.random() - 0.5) * 100, dur = 12 + Math.random() * 14, delay = Math.random() * -16;
+          p.style.cssText = `left:${x}%;top:110%;animation-duration:${dur}s;animation-delay:${delay}s;width:${1+Math.random()*2.5}px;height:${1+Math.random()*2.5}px`;
+          p.style.setProperty("--mx", mx + "px");
+          c.appendChild(p);
+        }
+      })();
+      /* DRINKS DATA */
+            const DRINKS = [
+        {
+          n: "Malta Polar", cat: "malta", size: "300ml", usd: "1,50", bs: "54,63", desc: "Malta venezolana de siempre", img: "img/bebidas/MALTA_BOMBITA.jpg", top: false,
+        },
+        {
+          n: "Frescolita", cat: "refresco", size: "300ml", usd: "1,20", bs: "43,70", desc: "Sabor a cola roja único de Venezuela", img: "img/bebidas/FRESCOLITA.jpg", top: false,
+        },
+        {
+          n: "Coca-Cola 350ml", cat: "refresco", size: "350ml", usd: "1,30", bs: "47,35", desc: "Clásica del centro", img: "img/bebidas/COCA_350ML.jpg", top: false,
+        },
+        {
+          n: "Coca-Cola 1.25L", cat: "refresco", size: "1.25L", usd: "1,80", bs: "65,56", desc: "La original de siempre", img: "img/bebidas/COCA_1.25.jpg", top: true,
+        },
+        {
+          n: "Coca-Cola 1.5L", cat: "refresco", size: "1.5L", usd: "2,80", bs: "101,98", desc: "Tamaño familiar", img: "img/bebidas/COCA_1.5.jpg", top: false,
+        },
+        {
+          n: "Coca-Cola Lata", cat: "refresco", size: "355ml", usd: "1,50", bs: "54,63", desc: "Clásica en lata", img: "img/bebidas/COCA_LATA.JPG", top: false,
+        },
+        {
+          n: "Pepsi 2L", cat: "refresco", size: "2L", usd: "3,00", bs: "109,26", desc: "Refrescante formato grande", img: "img/bebidas/PEPSI2L.JPG", top: true,
+        },
+        {
+          n: "Pepsi Lata", cat: "refresco", size: "355ml", usd: "1,50", bs: "54,63", desc: "Sabor audaz en lata", img: "img/bebidas/PEPSI_LATA.JPG", top: false,
+        },
+        {
+          n: "Drink Cola", cat: "refresco", size: "1.5L", usd: "1,80", bs: "65,56", desc: "Económica formato familiar", img: "img/bebidas/DRINKCOLA.JPG", top: false,
+        },
+        {
+          n: "7UP", cat: "refresco", size: "1.5L", usd: "2,00", bs: "72,84", desc: "Limonada espumante", img: "img/bebidas/7UP.JPG", top: false,
+        },
+        {
+          n: "Hit de Uva", cat: "refresco", size: "1.5L", usd: "2,20", bs: "80,12", desc: "Sabor a uva intenso", img: "img/bebidas/UVITA.JPG", top: false,
+        },
+        {
+          n: "Golden de Manzana", cat: "refresco", size: "1.5L", usd: "2,20", bs: "80,12", desc: "Dulce sabor a manzana", img: "img/bebidas/MANZANA.JPG", top: true,
+        },
+        {
+          n: "Fanta Toronja", cat: "refresco", size: "1.5L", usd: "1,60", bs: "58,27", desc: "Toronja burbujeante", img: "img/bebidas/FANTA_TORONJA.jpg", top: false,
+        },
+        {
+          n: "Fanta Naranja", cat: "refresco", size: "400ml", usd: "1,60", bs: "58,27", desc: "Naranja efervescente", img: "img/bebidas/FANTA_NARANJA.jpg", top: false,
+        },
+        {
+          n: "Gatorade", cat: "hidratante", size: "500ml", usd: "2,20", bs: "80,12", desc: "Electrolitos para recuperar", img: "img/bebidas/GATORADE.jpg", top: true,
+        },
+        {
+          n: "Lipton Durazno", cat: "hidratante", size: "500ml", usd: "1,80", bs: "65,56", desc: "Té frío con durazno natural", img: "img/bebidas/LIPTON_DURAZNO.jpg", top: false,
+        },
+        {
+          n: "Lipton Limón", cat: "hidratante", size: "500ml", usd: "1,80", bs: "65,56", desc: "Té frío con toque de limón", img: "img/bebidas/LIPTON_LIMON.jpg", top: false,
+        },
+        {
+          n: "Agua Mineral", cat: "natural", size: "500ml", usd: "0,80", bs: "29,14", desc: "Agua pura de manantial", img: "img/bebidas/NEVADA.jpg", top: false,
+        },
+        {
+          n: "Agua Mineral", cat: "natural", size: "1.5L", usd: "1,20", bs: "43,70", desc: "Gran formato hidratante", img: "img/bebidas/AGUA_NEVADA.jpg", top: false,
+        },
+        {
+          n: "Jugo Natural del Día", cat: "natural", size: "500ml", usd: "1,50", bs: "54,63", desc: "Fruta fresca exprimida aquí", img: "img/bebidas/JUGO_VALLE.jpg", top: true,
+        },
+      ];
+      const CAT_LABELS = {
+        malta: "Malta",
+        refresco: "Refresco",
+        hidratante: "Hidratante",
+        energizante: "Energizante",
+        natural: "Natural",
+      };
+      
+      /* RENDER DRINKS */
+      const wrap = document.getElementById("drinks-wrap");
+      DRINKS.forEach((d, idx) => {
+        const key = 'bev-' + idx;
+        const art = document.createElement("article");
+        art.className = "bev-card";
+        art.dataset.cat = d.cat;
+        art.innerHTML = `
+  <div class="bev-img bev-img-click" style="cursor:zoom-in">
+    <img src="${d.img}" alt="${d.n}" loading="lazy" onerror="this.style.display='none'"/>
+    <span class="ph-lbl">${d.size}</span>
+    <span class="size-badge${d.top ? " badge-top" : ""}">${d.top ? "\u2b50 Top" : d.size}</span>
+  </div>
+  <div class="bev-body">
+    <span class="bev-cat">${CAT_LABELS[d.cat] || d.cat}</span>
+    <h3 class="bev-name" style="cursor:pointer">${d.n}</h3>
+    <p class="bev-desc">${d.desc}</p>
+    <div class="bev-price-row">
+      <div class="bev-price">
+        <span class="usd" data-usd-val="${parseFloat(d.usd.replace(',', '.'))}">$ ${d.usd}</span>
+        <span class="bs">Bs ${d.bs}</span>
+      </div>
+      <button class="bev-add" id="add-btn-${idx}" aria-label="Agregar ${d.n} al carrito">
+        <svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>`;
+        // Attach events after inserting (no inline onclick with complex args)
+        const imgCol = art.querySelector('.bev-img');
+        const nameEl = art.querySelector('.bev-name');
+        const addBtn = art.querySelector('.bev-add');
+        const _openThis = () => window.CartOpenModal({
+          key: 'bev-' + idx,
+          name: d.n, size: d.size,
+          usdStr: d.usd, bsStr: d.bs,
+          imgSrc: d.img,
+          category: CAT_LABELS[d.cat] || d.cat,
+          desc: d.desc,
+          waCb: () => window.open('https://api.whatsapp.com/send?phone=584246801808&text='+encodeURIComponent('Hola MotoGonpaz, quisiera pedir: '+d.n+' '+d.size),'_blank')
+        });
+        imgCol.addEventListener('click', _openThis);
+        nameEl.addEventListener('click', _openThis);
+        addBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.CartAdd('bev-' + idx, d.n, d.size, d.usd, d.img);
+          window._bevRefreshBtn(idx);
+        });
+        wrap.appendChild(art);
+      });
+
+      // Refresh single card add button state
+      window._bevRefreshBtn = function(idx) {
+        const btn = document.getElementById('add-btn-' + idx);
+        if (!btn) return;
+        const inCart = window.CartHas && window.CartHas('bev-' + idx);
+        btn.classList.toggle('in-cart', inCart);
+        btn.innerHTML = inCart
+          ? '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" width="14" height="14"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+      };
+
+      // Called by cart.js when cart changes (item removed/added)
+      window.CartOnChange = function() {
+        DRINKS.forEach((d, idx) => window._bevRefreshBtn(idx));
+        const comboBtn = document.getElementById('combo-modal-add-btn');
+        if (comboBtn && comboBtn._refreshCb) {
+          comboBtn._refreshCb();
+        }
+      };
+      /* FILTER */
+      document.querySelectorAll(".chip[data-cat]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          document
+            .querySelectorAll(".chip[data-cat]")
+            .forEach((c) => c.classList.remove("on"));
+          chip.classList.add("on");
+          const key = chip.dataset.cat;
+          let total = 0;
+          wrap.querySelectorAll(".bev-card").forEach((card) => {
+            const show = key === "all" || card.dataset.cat === key;
+            card.style.display = show ? "" : "none";
+            if (show) total++;
+          });
+          document.getElementById("bev-count").textContent = total + " bebidas";
+        });
+      });
+      /* MARQUEE */
+      (function () {
+        const tr = document.getElementById("marq-track");
+        const names = [
+          "Coca-Cola",
+          "Malta Polar",
+          "Gatorade",
+          "Red Bull",
+          "Fanta Toronja",
+          "Lipton",
+          "7UP",
+          "Monster",
+          "Pepsi",
+          "Fanta",
+          "Agua Mineral",
+          "Malta Regional",
+          "Drink Cola",
+          "Jugo Natural",
+        ];
+        [...names, ...names].forEach((n) => {
+          const s = document.createElement("span");
+          s.className = "marq-item";
+          s.innerHTML = `<span class="marq-dot"></span>${n}`;
+          tr.appendChild(s);
+        });
+      })();
+      /* REVEAL ON SCROLL — all types */
+      const obs = new IntersectionObserver(
+        (ents) => {
+          ents.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("in");
+              obs.unobserve(e.target);
+            }
+          });
+        },
+        { threshold: 0.07 },
+      );
+      document
+        .querySelectorAll(
+          ".reveal,.reveal-left,.reveal-right,.reveal-scale,.reveal-stagger",
+        )
+        .forEach((el) => obs.observe(el));
+      /* COUNTERS */
+      const cObs = new IntersectionObserver(
+        (ents) => {
+          ents.forEach((e) => {
+            if (!e.isIntersecting) return;
+            const el = e.target,
+              suf = el.dataset.suffix || "",
+              dur = 1400,
+              t0 = performance.now();
+            function step(t) {
+              const currentTarget = +el.dataset.count;
+              const k = Math.min(1, (t - t0) / dur),
+                ease = 1 - Math.pow(1 - k, 3);
+              el.textContent =
+                Math.floor(currentTarget * ease).toLocaleString("es-VE") + suf;
+              if (k < 1) requestAnimationFrame(step);
+              else {
+                el.textContent = currentTarget.toLocaleString("es-VE") + suf;
+                el.dataset.animDone = "1";
+              }
+            }
+            requestAnimationFrame(step);
+            cObs.unobserve(el);
+          });
+        },
+        { threshold: 0.3 },
+      );
+      document
+        .querySelectorAll("[data-count]")
+        .forEach((el) => cObs.observe(el));
+      /* WA helpers for offer buttons */
+      function pedirBebida(name) {
+        window.open('https://api.whatsapp.com/send?phone=584246801808&text=' + encodeURIComponent('Hola MotoGonpaz, quisiera pedir: ' + name), '_blank');
+      }
+      function pedirOferta(name) {
+        window.open('https://api.whatsapp.com/send?phone=584246801808&text=' + encodeURIComponent('Hola MotoGonpaz, quisiera pedir: ' + name), '_blank');
+      }
+
+      /* ━━━━━━━━━━━━━━ COMBO MODAL ━━━━━━━━━━━━━━━━━━━━ */
+      const comboOverlay = document.getElementById('combo-modal-overlay');
+      if (comboOverlay) {
+        document.getElementById('combo-modal-close-btn').addEventListener('click', () => {
+          comboOverlay.classList.remove('open');
+          document.body.style.overflow = '';
+        });
+        comboOverlay.addEventListener('click', e => {
+          if (e.target === comboOverlay) {
+            comboOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+          }
+        });
+      }
+      function openComboModal(c) {
+        document.getElementById('combo-modal-img').src = c.img;
+        document.getElementById('combo-modal-img').alt = c.name;
+        document.getElementById('combo-modal-name').textContent = c.name;
+        document.getElementById('combo-modal-detail').textContent = c.detail;
+        document.getElementById('combo-modal-regular').textContent = c.regular;
+        // Parse numeric amount from offer string e.g. "$ 12,50" -> "12,50"
+        const offerStr = c.offer ? c.offer.replace(/[^\d,.]/g, '').trim() : '0';
+        document.getElementById('combo-modal-offer').textContent = offerStr;
+        const bsEl = document.getElementById('combo-modal-bs');
+        bsEl.dataset.usd = c.offerNum;
+        bsEl.textContent = typeof BCV_RATE !== 'undefined' && BCV_RATE
+          ? 'Bs ' + Math.round(c.offerNum * BCV_RATE).toLocaleString('es-VE')
+          : 'Calculando Bs...';
+        document.getElementById('combo-modal-save').textContent = '✓ ' + c.save;
+        document.getElementById('combo-modal-wa-btn').onclick = () => pedirOferta(c.wa);
+        
+        // Setup combo add to cart btn
+        const comboKey = 'combo-' + c.name.replace(/\s+/g, '-').toLowerCase();
+        const addBtn = document.getElementById('combo-modal-add-btn');
+        addBtn._refreshCb = () => {
+          const inCart = window.CartHas && window.CartHas(comboKey);
+          addBtn.classList.toggle('in-cart', inCart);
+          if (inCart) {
+            addBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" width="15" height="15"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> En el carrito`;
+          } else {
+            addBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" width="15" height="15"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg> Agregar al carrito`;
+          }
+        };
+        addBtn.onclick = () => {
+          window.CartAdd(comboKey, c.name, 'Combo', c.offerNum, c.img);
+          addBtn._refreshCb();
+          if (window.CartOnChange) window.CartOnChange();
+          // Auto close modal
+          setTimeout(() => {
+            comboOverlay.classList.remove('open');
+            document.body.style.overflow = '';
+          }, 1000);
+        };
+        addBtn._refreshCb();
+        
+        comboOverlay.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      let BCV_RATE = null;
+      fetch('https://ve.dolarapi.com/v1/dolares/oficial')
+        .then(r => r.json())
+        .then(data => {
+          BCV_RATE = data.promedio;
+          if (!BCV_RATE) return;
+
+          // Update card prices
+          document.querySelectorAll('.usd').forEach(usdEl => {
+            const match = usdEl.textContent.match(/[\d,.]+/);
+            if (match) {
+              const usdVal = parseFloat(match[0].replace(',', '.'));
+              const bsEl = usdEl.parentElement.querySelector('.bs');
+              if (bsEl) bsEl.textContent = 'Bs ' + Math.round(usdVal * BCV_RATE).toLocaleString('es-VE');
+            }
+          });
+
+          // Update static offers
+          document.querySelectorAll('.price-offer').forEach(offerEl => {
+            const match = offerEl.textContent.match(/[\d,.]+/);
+            if (match) {
+              const usdVal = parseFloat(match[0].replace(',', '.'));
+              const bsEl = offerEl.closest('.price-row').querySelector('.price-bs');
+              if (bsEl) bsEl.textContent = 'Bs ' + Math.round(usdVal * BCV_RATE).toLocaleString('es-VE');
+            }
+          });
+
+          // Update combo modal if open
+          const comboBs = document.getElementById('combo-modal-bs');
+          if (comboBs && comboBs.dataset.usd) {
+            comboBs.textContent = 'Bs ' + Math.round(parseFloat(comboBs.dataset.usd) * BCV_RATE).toLocaleString('es-VE');
+          }
+
+          // Update price-desde counter
+          const precioDesdeEl = document.getElementById('precio-desde-counter');
+          if (precioDesdeEl) {
+            precioDesdeEl.dataset.count = Math.round(BCV_RATE).toString();
+            if (precioDesdeEl.dataset.animDone)
+              precioDesdeEl.textContent = Math.round(BCV_RATE).toLocaleString('es-VE') + (precioDesdeEl.dataset.suffix || ' Bs');
+          }
+
+          // Pass rate to global cart
+          if (window.CartSetBCV) window.CartSetBCV(BCV_RATE);
+        })
+        .catch(err => console.error('Error fetching BCV rate:', err));
+    </script>
+
+  </body>
+</html>
